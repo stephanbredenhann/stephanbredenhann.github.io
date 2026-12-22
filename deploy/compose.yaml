@@ -1,0 +1,49 @@
+# Production stack for the VPS. Clone beside the stack that runs Caddy, then ./deploy/deploy.sh --force
+#
+# No host port is published. Caddy reaches the app by name over stack_web.
+name: website
+
+services:
+  site:
+    build:
+      context: ..
+    image: website:latest
+    container_name: website
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      SITE_URL: https://${SITE_HOST:-stephanbredenhann.dev}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in deploy/.env}
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
+      HITS_RETENTION_DAYS: ${HITS_RETENTION_DAYS:-90}
+      # Safe because only Caddy can reach the container, and Caddy replaces X-Forwarded-For from visitors.
+      TRUST_PROXY: "1"
+    volumes:
+      # Posts, images and statistics. This is the only thing that needs backing up.
+      - data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    networks: [web]
+
+networks:
+  web:
+    # Created by the Caddy stack. External means compose attaches to it and never deletes it on `down`.
+    external: true
+    name: stack_web
+
+volumes:
+  data:

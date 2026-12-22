@@ -1,0 +1,9 @@
+.git
+data
+node_modules
+deploy
+scripts
+.env
+**/.env
+*.md
+Module(s) Lookup.html

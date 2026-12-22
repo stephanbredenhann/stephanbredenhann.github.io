@@ -9,9 +9,7 @@
 
     <meta name="theme-color" content="#0E1621">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 
     <script>
         (function () {
@@ -87,12 +85,12 @@
     }
     </script>
 
-    <link rel="icon" href="icon.png" type="image/png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-site>
     <a class="skip-link" href="#main">Skip to content</a>
-    <canvas class="page-canvas" data-particle-canvas aria-hidden="true"></canvas>
+    <canvas class="page-canvas" data-sky aria-hidden="true"></canvas>
 
     <header class="site-header">
         <nav class="site-nav" id="site-nav" aria-label="Primary">
@@ -104,6 +102,7 @@
                     <li><a href="#projects">Projects</a></li>
                     <li><a href="#tools">Tools</a></li>
                     <li><a href="#skills">Skills</a></li>
+                    <!--nav:blog-->
                     <li><a href="#contact">Contact</a></li>
                 </ul>
                 <div class="site-nav__controls">
@@ -160,14 +159,14 @@
                         <span class="hero__family">Bredenhann</span>
                     </h1>
                     <p class="hero__tagline">
-                        Third-year BIT &middot; Information Systems &middot; University of Pretoria
+                        Third-year BIT in Information Science at the University of Pretoria
                     </p>
 
                     <ul class="hero__links" aria-label="Social links">
                         <li>
                             <a
                                 class="hero__link"
-                                href="Stephan-Bredenhann-CV.pdf"
+                                href="/Stephan-Bredenhann-CV.pdf"
                                 target="_blank"
                                 rel="noopener"
                             >
@@ -203,6 +202,7 @@
                     </a>
                 </div>
             </div>
+            <p class="hero__sky" data-sky-caption></p>
         </section>
 
         <div class="layout">
@@ -312,15 +312,14 @@
                 </article>
                 <article class="card" data-reveal>
                     <h3 class="card__title">ADS&#8209;B Flight Tracker (South Africa)</h3>
-                    <p>Live aircraft on a map using public ADS&#8209;B data, built with Angular and Leaflet and hosted on GitHub Pages. Coverage centred on South Africa. The airplanes.live API is used to get aircraft information and the planespotters.net API is used to gather aircraft images.</p>
+                    <p>Live aircraft on a map using public ADS&#8209;B data, built with Angular and Leaflet. Coverage centred on South Africa. The airplanes.live API is used to get aircraft information and the planespotters.net API is used to gather aircraft images.</p>
                     <div class="card__tags">
                         <span class="skill-badge">Angular</span>
                         <span class="skill-badge">TypeScript</span>
                         <span class="skill-badge">Leaflet</span>
-                        <span class="skill-badge">GitHub Pages</span>
                     </div>
                     <div class="card__links">
-                        <a href="radar/index.html" target="_blank" rel="noopener noreferrer">Open the app</a>
+                        <a href="/radar/" target="_blank" rel="noopener noreferrer">Open the app</a>
                         <span aria-hidden="true"> &middot; </span>
                         <a href="https://github.com/stephanbredenhann/Radar---South-Africa-ADS-B-Radar" target="_blank" rel="noopener noreferrer">Source code</a>
                     </div>
@@ -351,12 +350,11 @@
                         <span class="skill-badge">HTML</span>
                         <span class="skill-badge">CSS</span>
                         <span class="skill-badge">JavaScript</span>
-                        <span class="skill-badge">GitHub Pages</span>
                     </div>
                     <div class="card__links">
-                        <a href="timetable/index.html" target="_blank" rel="noopener noreferrer">Open the app</a>
+                        <a href="/timetable/" target="_blank" rel="noopener noreferrer">Open the app</a>
                         <span aria-hidden="true"> &middot; </span>
-                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/timetable" target="_blank" rel="noopener noreferrer">Source code</a>
+                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/public/timetable" target="_blank" rel="noopener noreferrer">Source code</a>
                     </div>
                 </article>
                 <article class="card" data-reveal>
@@ -366,12 +364,11 @@
                         <span class="skill-badge">HTML</span>
                         <span class="skill-badge">CSS</span>
                         <span class="skill-badge">JavaScript</span>
-                        <span class="skill-badge">GitHub Pages</span>
                     </div>
                     <div class="card__links">
-                        <a href="bg-remover/index.html" target="_blank" rel="noopener noreferrer">Open the app</a>
+                        <a href="/bg-remover/" target="_blank" rel="noopener noreferrer">Open the app</a>
                         <span aria-hidden="true"> &middot; </span>
-                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/bg-remover" target="_blank" rel="noopener noreferrer">Source code</a>
+                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/public/bg-remover" target="_blank" rel="noopener noreferrer">Source code</a>
                     </div>
                 </article>
                 <article class="card" data-reveal>
@@ -381,12 +378,11 @@
                         <span class="skill-badge">HTML</span>
                         <span class="skill-badge">CSS</span>
                         <span class="skill-badge">JavaScript</span>
-                        <span class="skill-badge">GitHub Pages</span>
                     </div>
                     <div class="card__links">
-                        <a href="qr-maker/index.html" target="_blank" rel="noopener noreferrer">Open the app</a>
+                        <a href="/qr-maker/" target="_blank" rel="noopener noreferrer">Open the app</a>
                         <span aria-hidden="true"> &middot; </span>
-                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/qr-maker" target="_blank" rel="noopener noreferrer">Source code</a>
+                        <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io/tree/main/public/qr-maker" target="_blank" rel="noopener noreferrer">Source code</a>
                     </div>
                 </article>
             </div>
@@ -481,6 +477,8 @@
                 </div>
             </section>
 
+        <!--writing-->
+
         <section id="contact" class="flow section section--contact" aria-labelledby="contact-heading">
             <h2 id="contact-heading" class="section-title">Contact <svg class="section-title__line" viewBox="0 0 160 6" aria-hidden="true"><path d="M 0 3 Q 40 0, 80 3 T 160 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></h2>
             <address class="contact-card">
@@ -509,7 +507,7 @@
                         </span>
                         <div>
                             <span class="contact-label">Curriculum Vitae</span>
-                            <a href="Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">Stephan-Bredenhann-CV.pdf</a>
+                            <a href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">Stephan-Bredenhann-CV.pdf</a>
                         </div>
                     </li>
                     <li class="contact-row">
@@ -541,15 +539,16 @@
             <p>&copy; <span data-year>2026</span> Stephan Bredenhann</p>
 
             <p class="site-footer__meta">
-                <a href="Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+                <a href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
                 <span aria-hidden="true"> &middot; </span>
                 <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io" target="_blank" rel="noopener noreferrer">Source</a>
                 <span aria-hidden="true"> &middot; </span>
-                <span>Hosted on GitHub Pages</span>
+                <a href="/privacy">Privacy</a>
             </p>
         </div>
     </footer>
 
-    <script src="main.js" defer></script>
+    <script src="/main.js" defer></script>
+    <script src="/assets/sky.js" type="module"></script>
 </body>
 </html>

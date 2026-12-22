@@ -1,1 +1,20 @@
-{}
+{
+  "name": "stephanbredenhann.dev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "dev": "node --watch --env-file-if-exists=.env server/index.mjs",
+    "demo": "node server/demo.mjs",
+    "test": "node --test \"server/test/*.test.mjs\"",
+    "totp": "node server/totp-setup.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "highlight.js": "^11.13.0",
+    "marked": "^18.4.2"
+  }
+}

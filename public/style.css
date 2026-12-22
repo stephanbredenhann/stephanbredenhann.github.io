@@ -1,3 +1,22 @@
+@font-face {
+    font-family: 'Fraunces';
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/assets/fonts/fraunces.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/assets/fonts/plex-sans.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/assets/fonts/plex-sans-italic.woff2') format('woff2');
+}
 :root {
     color-scheme: dark;
     --bg: #0E1621;
@@ -57,6 +76,7 @@
 }
 html {
     scroll-behavior: smooth;
+    background: var(--bg);
 }
 /* Proximity snapping is touch-safe: it only settles the scroll once it has
    come to rest near a target, so it never fights momentum. The two snap
@@ -146,6 +166,8 @@ a {
     position: fixed;
     inset: 0;
     z-index: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
 }
 .site-header {
@@ -320,7 +342,29 @@ a {
     min-height: 100svh;
     display: flex;
     align-items: center;
-    background: linear-gradient(180deg, transparent 0%, var(--gold-wash) 50%, transparent 100%);
+    /* Dragging sideways turns the sky; vertical swipes still scroll. */
+    touch-action: pan-y;
+    cursor: grab;
+}
+@media (min-width: 768px) {
+    /* The header is sticky, so pull the sky up behind it. */
+    .hero {
+        margin-top: -3.9rem;
+    }
+}
+.hero.is-turning {
+    cursor: grabbing;
+    user-select: none;
+}
+.hero__sky {
+    position: absolute;
+    inset: auto 1.25rem 1.5rem;
+    margin: 0;
+    min-height: 1.7em;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-wrap: balance;
 }
 #main {
     position: relative;
@@ -329,7 +373,7 @@ a {
 .hero__inner {
     position: relative;
     z-index: 1;
-    max-width: var(--content-max);
+    max-width: 72rem;
     margin-inline: auto;
     padding: clamp(2.5rem, 8vw, 4rem) 1.25rem clamp(2rem, 6vw, 3rem);
     width: 100%;
@@ -339,10 +383,10 @@ a {
     margin: 0 0 var(--space-sm);
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+    font-size: clamp(2.75rem, 8.4vw, 6.25rem);
     font-weight: 600;
     line-height: 1.04;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.03em;
     color: var(--heading);
     text-wrap: balance;
 }
@@ -368,8 +412,9 @@ a {
 }
 .hero__tagline {
     margin: 0 auto var(--space-md);
-    max-width: 40ch;
-    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    max-width: 60ch;
+    text-wrap: balance;
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
     font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--muted);
@@ -1013,7 +1058,7 @@ section[id] {
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-size: 2.4rem;
+        font-size: 3.3rem;
         text-wrap: unset;
     }
 }

@@ -1,0 +1,18 @@
+www.stephanbredenhann.dev {
+	redir https://stephanbredenhann.dev{uri} permanent
+}
+
+stephanbredenhann.dev {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# The largest upload is a photo in a blog post, already shrunk by the browser.
+	request_body {
+		max_size 13MB
+	}
+	# The app sets its own Content-Security-Policy and other headers: they differ per page, because the tools load
+	# models and map tiles from elsewhere.
+	reverse_proxy website:8080
+}

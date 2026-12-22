@@ -1,64 +1,69 @@
 # stephanbredenhann.dev
 
-Personal CV and portfolio site for Stephan Bredenhann — third-year BIT (Information Science)
-student at the University of Pretoria.
+Personal site of Stephan Bredenhann: CV, projects, a few browser tools and a blog, with its own admin and statistics.
 
 **Live:** <https://stephanbredenhann.dev>
 
-## Built with
+## What is in here
 
-No build step, no dependencies, no bundler — hand-written HTML, CSS and vanilla JavaScript,
-served straight off GitHub Pages. That is deliberate: the whole site is a few files you can
-read top to bottom, it has nothing to install, and it cannot break because a toolchain moved
-underneath it.
+The pages are hand-written HTML, CSS and JavaScript with no build step. A small Node server sends them out, adds the
+blog, and keeps everything in one SQLite file. There is no framework and there are three dependencies: `marked`
+(Markdown), `highlight.js` (code in posts) and `@resvg/resvg-js` (share images).
 
-- Dark and light themes via CSS custom properties and a `data-theme` attribute, with the
-  choice persisted to `localStorage`
-- Fraunces (display) and IBM Plex Sans (body) from Google Fonts
-- Scroll-spy navigation, reveal-on-scroll and an interactive particle background, all
-  driven by `IntersectionObserver` and a single `requestAnimationFrame` loop
-- `prefers-reduced-motion` respected throughout; every touch and wheel listener is passive
-- Structured data (JSON-LD `Person` + `WebSite`), Open Graph and Twitter card metadata
-
-## Layout
+- **The hero is the real sky over Pretoria.** 1 627 stars, the Moon and the planets, worked out in the browser for the
+  current minute. The south celestial pole sits behind the name, so everything turns around it. Drag to look around;
+  scrolling moves time forward. A test checks it against NASA JPL Horizons.
+- **Every blog post carries the sky of the minute it was published**, on the page and in its share image.
+- **Statistics without cookies or third parties.** What is recorded is described at `/privacy`.
 
 ```
-index.html      markup and metadata for the whole single-page site
-style.css       design tokens, layout, both themes, print styles
-main.js         theme toggle, mobile nav, particles, scroll behaviour
-sitemap.xml     search-engine sitemap
-bg-remover/     Background Remover tool
-qr-maker/       Free QR Code Maker tool
-radar/          ADS-B Flight Tracker (build output from a separate repo)
+public/           everything visitors can fetch, including the tools (timetable, radar, bg-remover, qr-maker, benchmark)
+  assets/astro.js   sky calculations, shared by browser and server
+  assets/sky.js     the hero
+  assets/pulse.js   the page statistics script
+server/
+  index.mjs         routes
+  analytics.mjs     stores what pulse.js and the server log report
+  reports.mjs       turns that into the dashboard
+  blog.mjs          posts, publishing rules, Markdown
+  views.mjs         public pages, meta tags, structured data, feed, sitemap
+  tools.mjs         titles and descriptions for the tools, added to their pages on the way out
+  admin.mjs         login and the JSON behind the admin; admin-ui/ is its front end
+deploy/           compose file, Caddy block, deploy and backup scripts
 ```
 
-## Apps and tools hosted here
+## Running it
 
-**[ADS-B Flight Tracker (South Africa)](https://stephanbredenhann.dev/radar/)** — Live
-aircraft on a map using public ADS-B data, built with Angular and Leaflet and hosted on
-GitHub Pages. Coverage centred on South Africa. The airplanes.live API is used to get
-aircraft information and the planespotters.net API is used to gather aircraft images.
-Source: [Radar---South-Africa-ADS-B-Radar](https://github.com/stephanbredenhann/Radar---South-Africa-ADS-B-Radar)
-
-**[Background Remover](https://stephanbredenhann.dev/bg-remover/)** — Remove image
-backgrounds entirely in your browser, on device.
-
-**[Free QR Code Maker](https://stephanbredenhann.dev/qr-maker/)** — Generate QR codes for a
-website URL, contact card (vCard), or plain text. Runs entirely in the browser.
-
-## Running locally
-
-There is nothing to install. Serve the directory over HTTP so that the fonts, module
-scripts and sub-apps resolve correctly:
+Needs Node 24 or newer.
 
 ```bash
-python3 -m http.server 8899
+npm install
+npm run demo     # http://localhost:8090 with sample posts and invented visitors. Admin password: demo-demo-demo
+npm test
 ```
 
-Then open <http://localhost:8899>. Opening `index.html` directly via `file://` will work for
-the layout but breaks the sub-app links.
+For real, empty data: put `ADMIN_PASSWORD=...` (12 characters or more) in `.env` and run `npm run dev`.
+Everything is stored in `data/`, which is not in git.
 
-## Licence
+## Moving it to the VPS
 
-Source code is free to learn from. The CV content, personal details and project write-ups
-are not for reuse.
+GitHub Pages serves the root of `main`. On this layout the site lives in `public/`, so **merge to `main` only after the
+domain points at the VPS**, otherwise the live site breaks. The VPS can run this branch until then.
+
+1. On the VPS, clone the repo next to the Caddy stack and check out the branch.
+2. `cp deploy/.env.example deploy/.env` and set `ADMIN_PASSWORD`. For a second factor, run `npm run totp` on your own
+   machine and paste the secret in. To try it first, set `SITE_HOST` to a staging subdomain.
+3. Add `deploy/Caddyfile.snippet` to the Caddyfile (with the staging name, if you use one) and reload Caddy.
+4. `./deploy/deploy.sh --force`
+5. Look around, then point the domain's `A` and `AAAA` records at the VPS. Lower their TTL to 300 a day earlier.
+6. In the GitHub repo settings, remove the custom domain and switch Pages off. Then merge.
+7. In Google Search Console, submit `/sitemap.xml` again. The verification file is still served.
+8. Add the nightly backup from `deploy/backup.sh` to cron, and copy the files off the server now and then.
+
+To restore: stop the container, unpack a backup into the `website_data` volume and rename `snapshot.db` to `site.db`.
+
+## Credits and licence
+
+Star data and constellation lines come from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause); see
+`public/assets/LICENSES.txt`. Source code is free to learn from. The CV content, personal details and write-ups are not
+for reuse.
