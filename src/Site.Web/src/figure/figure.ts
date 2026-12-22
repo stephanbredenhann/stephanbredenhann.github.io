@@ -13,7 +13,7 @@ const MORPH_SECONDS = 1.7;
 const vertex = /* glsl */ `
 attribute vec4 placeA, placeB, normalA, normalB; // position + tone, direction + presence
 attribute vec2 trait; // random, row from top 0..1
-uniform float uTime, uMix, uRise, uPrint, uInvert, uSize, uGlyphs, uSweep, uWave;
+uniform float uSolid, uTime, uMix, uRise, uPrint, uInvert, uSize, uGlyphs, uSweep, uWave;
 uniform vec2 uPointer;
 varying vec2 vUv;
 varying float vGlyph, vInk;
@@ -61,7 +61,10 @@ void main() {
     vGlyph = clamp(floor(ink * (uGlyphs - .01) + restless), 0., uGlyphs - 1.);
     vInk = smoothstep(.015, .09, ink) * mix(.42, 1., smoothstep(0., .6, ink)) * step(trait.y * .86 + trait.x * .1, uPrint);
     vUv = uv;
-    at.xy += position.xy * uSize * step(.001, vInk);
+    // The first pass draws nothing but remembers what is in front, so nothing behind it shines through.
+    float shown = mix(step(.001, vInk), step(.01, there * faces) * step(trait.y * .86 + trait.x * .1, uPrint), uSolid);
+    at.xy += position.xy * uSize * shown * mix(vec2(1.), vec2(.62, .84), uSolid);
+    at.z -= uSize * 1.5 * uSolid;
     gl_Position = projectionMatrix * at;
 }`;
 
@@ -142,10 +145,16 @@ export async function startFigure(canvas: HTMLCanvasElement) {
         uTime: { value: 0 }, uMix: { value: 1 }, uRise: { value: 0 }, uPrint: { value: 0 }, uInvert: { value: 0 }, uSize: { value: first.step * 1.3 }, uGlyphs: { value: count },
         uSweep: { value: first.sweep ?? 0 }, uWave: { value: first.wave ?? 0 }, uPointer: { value: new Vector2(9, 9) }, uAtlas: { value: texture }, uColour: { value: [1, 1, 1] },
     };
-    const mesh = new Mesh(geometry, new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, transparent: true, depthTest: false, depthWrite: false }));
-    mesh.frustumCulled = false;
     const body = new Group(), scene = new Scene();
-    body.add(mesh);
+    const layer = (solid: boolean) => {
+        const material = new ShaderMaterial({ vertexShader: vertex, fragmentShader: solid ? 'void main() {}' : fragment, uniforms: { ...uniforms, uSolid: { value: solid ? 1 : 0 } }, transparent: true, depthWrite: solid, colorWrite: !solid });
+        const mesh = new Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = solid ? 0 : 1;
+        body.add(mesh);
+    };
+    layer(true);
+    layer(false);
     scene.add(body);
     const camera = new PerspectiveCamera(FOV, 1, .1, 60);
 
