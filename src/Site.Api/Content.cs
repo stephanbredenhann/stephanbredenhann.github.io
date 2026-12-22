@@ -45,7 +45,7 @@ public static class Content
             [new("Open the app", "https://vakansie.orania.co.za/")]) { Private = ["stephanbredenhann/OB-vakansie-program"] },
         new("fitness-tracker", "weights", "Fitness Tracker",
             "Your weight, food and training on one page.",
-            "I built it for myself and some friends. It works out each day's calorie deficit from what you eat and how you train, runs you through workout plans you can share, and pulls in activities from Strava.",
+            "I built it for myself and some friends. It works out each day's calorie deficit from what you eat and how you train, and runs you through workout plans you can share.",
             ["Angular", "TypeScript", ".NET", "C#", "SQLite"],
             [new("Open the app", "https://fitness.stephanbredenhann.dev/")]) { Private = ["stephanbredenhann/fitness-tracker"] },
         new("flight-tracker", "radar", "ADS‑B Flight Tracker (South Africa)",
