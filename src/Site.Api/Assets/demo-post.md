@@ -1,30 +1,30 @@
-Sample post for the demo. The sky on the homepage is not a video or a texture. It is worked out in your browser, from a star catalogue and the clock.
+Sample post for the demo. The portrait on the homepage is not a video or a 3D scan. It is a photo, turned into text that knows how far away it is.
 
-## Where is a star right now?
+## From photo to depth
 
-A star's place in the catalogue never changes in any way you would notice. What changes is which way Pretoria is facing. That is one number, the *local sidereal time*:
+A small model looks at the photo and guesses, for every pixel, how near it is. The nose comes out nearest, the ears further back. The photo is then cut into a grid, and every cell keeps two numbers: how bright it is and how deep.
+
+That file is 48 kB, less than most photos.
+
+## From depth to characters
+
+Every cell becomes one character. Which one depends on how much ink it needs, so the characters are weighed first:
 
 ```js
-export function siderealTime(ms, lon = 28.2293) {
-    const days = ms / 86400000 - 10957.5;
-    const degrees = 280.46061837 + 360.98564736629 * days + lon;
-    return ((degrees % 360) + 360) % 360;
-}
+const weighed = characters
+    .map((c) => ({ c, ink: pixelsFilledBy(c) }))
+    .sort((a, b) => a.ink - b.ink);
 ```
 
-Turn the catalogue by that angle, tilt it by the latitude, and every star lands where it should be.
+A dot is nearly nothing. An `@` is nearly a full square.
 
-## Why everything turns around one spot
+> Nobody tells the characters what a face is. Each one only knows its own place.
 
-In the southern hemisphere the sky turns around a point with no bright star in it. From Pretoria it sits 25.7 degrees above the southern horizon.
+## Everything else is the same text
 
-> That point hangs in the open above my name, and every star draws its circle around it.
+| Shape | Made of |
+| --- | --- |
+| The road | Bricks in a herringbone bond |
+| The QR code | The address of this site |
 
-## Checking it
-
-| Object | This site | NASA Horizons |
-| --- | --- | --- |
-| Saturn, altitude | 56.4° | 56.4° |
-| Venus, altitude | −49.1° | −48.9° |
-
-Close enough to go outside and check. The [flight radar](/radar/) works on the same sky.
+Scroll, and the characters fly to their next place. The [flight radar](/radar/) gets a radar, for example.

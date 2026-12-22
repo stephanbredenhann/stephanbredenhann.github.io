@@ -40,7 +40,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
         Assert.Contains("mailto:hello@example.com", home.Text);
         // No posts yet, so no link to an empty blog.
         Assert.DoesNotContain("href=\"/blog\"", home.Text);
-        var files = Regex.Matches(home.Text, "(?:src|href)=\"(/(?:assets|work)/[^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
+        var files = Regex.Matches(home.Text, "(?:src|href)=\"(/assets/[^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
         Assert.NotEmpty(files);
         foreach (var file in files) Assert.True((await app.Ask(file)).Status == 200, file);
         Assert.Contains("immutable", (await app.Ask(files.First(f => f.EndsWith(".css")))).Header("Cache-Control"));
@@ -143,23 +143,4 @@ public class DoormanTests
     [Theory]
     [InlineData(59, "287082"), InlineData(1111111109, "081804"), InlineData(20000000000, "353130")]
     public void Codes_match_RFC_6238(long seconds, string code) => Assert.Equal(code, Doorman.Totp(Doorman.Base32("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"), seconds / 30));
-}
-
-public class SkyTests
-{
-    /// <summary>From NASA JPL Horizons for Pretoria. The browser's version is held to the same numbers in astro.test.ts.</summary>
-    [Fact]
-    public void The_sky_matches_Horizons()
-    {
-        var t = new DateTimeOffset(2026, 12, 22, 18, 0, 0, TimeSpan.Zero);
-        foreach (var (name, v, az, alt, by) in new[]
-        {
-            ("Sun", Sky.Sun(t), 235.748, -12.847, 0.5), ("Moon", Sky.Moon(t), 39.449, 23.458, 1.2), ("Venus", Sky.Planet("Venus", t), 200.347, -48.914, 0.6),
-            ("Mars", Sky.Planet("Mars", t), 98.397, -42.133, 0.6), ("Jupiter", Sky.Planet("Jupiter", t), 90.121, -32.476, 0.6), ("Saturn", Sky.Planet("Saturn", t), 319.288, 56.417, 0.7),
-        })
-        {
-            var got = Sky.AltAz(v, t);
-            Assert.True(Math.Abs(got.Azimuth - az) < by && Math.Abs(got.Altitude - alt) < by, $"{name}: {got}");
-        }
-    }
 }

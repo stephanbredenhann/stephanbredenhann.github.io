@@ -7,8 +7,8 @@
   <ItemGroup>
     <Content Update="Assets\**" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Assets\**" CopyToOutputDirectory="PreserveNewest" />
-    <!-- One star catalogue for the browser and the server. -->
-    <Content Include="..\Site.Web\src\sky\data.json" Link="Assets\sky.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The portrait, for the homepage and for share images. -->
+    <Content Include="..\Site.Web\src\figure\face.bin" Link="Assets\face.bin" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
   <ItemGroup>

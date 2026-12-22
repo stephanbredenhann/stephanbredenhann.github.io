@@ -11,10 +11,10 @@ ASP.NET Core 10 (minimal API, EF Core), React with TypeScript, and Postgres.
 Visitors and search engines get plain HTML from .NET, so pages are complete before any script runs. React runs the
 admin.
 
-- **The first screen is the real sky over Pretoria.** 1 627 stars, the Moon and the planets, worked out in the browser
-  for the current minute, turning around the south celestial pole. Drag to look around; scrolling moves time forward. A
-  test checks it against NASA JPL Horizons.
-- **Every blog post carries the sky of the minute it was published**, on the page and in its share image.
+- **One figure made of 11 714 characters.** It arrives as a flat page of text, rises into a portrait, and turns into
+  something else for every project you scroll to. Drawn with three.js. Without WebGL, or with reduced motion switched
+  on, the page works just the same.
+- **The portrait is in the share image of every post**, next to its title.
 - **Statistics without cookies or third parties.** What is recorded is described at `/privacy`.
 
 ```
@@ -27,7 +27,7 @@ src/Site.Api/       the server
   Posts.cs            publishing rules; PostMarkdown.cs turns Markdown into HTML
   Analytics.cs        stores visits; Reports.cs turns them into the dashboard
 src/Site.Web/       everything that runs in the browser, built by Vite into Site.Api/wwwroot
-  src/sky/            the sky; data.json is shared with the server
+  src/figure/         the figure; shapes.ts has the shapes, face.bin the portrait (shared with the server)
   src/pulse.ts        page statistics
   src/admin/          the React admin
   public/             files served as they are, including the tools (timetable, radar, bg-remover, qr-maker, benchmark)
@@ -74,6 +74,5 @@ points at the VPS**, otherwise the live site breaks. The VPS can run this branch
 
 ## Credits and licence
 
-Star data and constellation lines come from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause); see
-`src/Site.Web/public/licenses.txt`. Source code is free to learn from. The CV content, personal details and write-ups
-are not for reuse.
+Fonts and three.js: see `src/Site.Web/public/licenses.txt`. Source code is free to learn from. The portrait,
+the CV content, personal details and write-ups are not for reuse.

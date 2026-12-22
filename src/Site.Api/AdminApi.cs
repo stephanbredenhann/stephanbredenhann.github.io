@@ -88,7 +88,7 @@ public static partial class AdminApi
             return await db.Revisions.Where(r => r.PostId == id).OrderByDescending(r => r.Ts).Select(r => new { r.Id, r.Ts, r.Title, r.Body }).ToListAsync();
         });
         api.MapGet("/posts/{id:int}/share", async (int id, Posts posts, ShareImage images) =>
-            await posts.Find(id) is { } p ? Results.Bytes(images.Make(p.Title.Length > 0 ? p.Title : "Untitled", p.PublishedAt ?? DateTimeOffset.UtcNow), "image/png") : NoPost);
+            await posts.Find(id) is { } p ? Results.Bytes(images.Make(p.Title.Length > 0 ? p.Title : "Untitled"), "image/png") : NoPost);
         api.MapGet("/posts/{id:int}/preview", async (int id, Posts posts) =>
             await posts.Find(id) is { } p ? PublicApi.Page<PostPage>(new { Post = p, All = await posts.Live(DateTimeOffset.UtcNow), Preview = true }) : NoPost);
         api.MapPost("/render", (PostPatch p, Posts posts) =>

@@ -39,7 +39,7 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.2 Safari/605.1.15",
         "Mozilla/5.0 (X11; Linux x86_64; rv:148.0) Gecko/20100101 Firefox/148.0",
     ];
-    static readonly (string Name, double Seen)[] Sections = [("landing", 0.98), ("work", 0.86), ("tools", 0.64), ("writing", 0.45), ("experience", 0.4), ("education", 0.33), ("skills", 0.28), ("contact", 0.3)];
+    static readonly (string Name, double Seen)[] Sections = [("landing", 0.98), ("road-paving", 0.88), ("flight-tracker", 0.76), ("better-notes", 0.68), ("local-kanban", 0.6), ("timetable", 0.62), ("background-remover", 0.52), ("qr-maker", 0.48), ("writing", 0.45), ("experience", 0.4), ("education", 0.33), ("skills", 0.28), ("contact", 0.3)];
     static readonly Dictionary<string, string[]> Buttons = new()
     {
         ["/timetable/"] = ["Add module", "Save as PDF", "Clear"], ["/bg-remover/"] = ["Download PNG"], ["/qr-maker/"] = ["Contact", "Download PNG"], ["/radar/"] = ["Centre map"], ["/benchmark/"] = ["Copy prompt"],
@@ -76,7 +76,7 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
         var first = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Assets/demo-post.md"));
         (int Ago, string Title, string Description, string[] Tags, string Body)[] samples =
         [
-            (3, "How this site draws the real sky over Pretoria", "Sixteen hundred stars, a bit of spherical trigonometry and one canvas. How the homepage knows what is above Hatfield right now.", ["javascript", "astronomy"], first),
+            (3, "How this site draws my face with text", "Eleven thousand characters, one photo and a graphics card. How a flat page of code turns into a portrait you can walk around.", ["javascript", "graphics"], first),
             (17, "What building a timetable tool taught me about messy data", "The official export has merged cells, blank days and three spellings of the same venue. Notes from turning it into something you can search.", ["javascript", "data"],
                 "Sample post for the demo.\n\n## The export\n\nEvery class is spread over several lines.\n\n## The parser\n\nIt refuses to guess: a row that does not add up stops the build.\n\n## The result\n\nTry the [timetable builder](/timetable/)."),
             (41, "Removing backgrounds without uploading the photo", "A segmentation model runs well inside a browser tab now. What it costs, and when it is worth it.", ["javascript", "privacy"],
@@ -120,18 +120,17 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
             if (path == "/")
             {
                 foreach (var (name, seen) in Sections) if (Next < (quick ? seen * 0.3 : seen)) read[name] = 1500 + (int)(Next * engaged * 0.4);
-                if (!quick && Next < 0.17) { events.Add(["CV opened", null]); clicks.Add(["landing", (phone ? 125 : 436) + Near(phone ? 60 : 16), (phone ? 855 : 919) + Near(14), "CV"]); }
-                if (!quick && Next < 0.1) { events.Add(["Left for another site", "github.com/stephanbredenhann"]); clicks.Add(["landing", (phone ? 351 : 505) + Near(phone ? 80 : 20), (phone ? 855 : 919) + Near(14), "GitHub"]); }
+                if (!quick && Next < 0.17) { events.Add(["CV opened", null]); clicks.Add(["landing", (phone ? 135 : 71) + Near(phone ? 60 : 16), (phone ? 925 : 678) + Near(14), "CV"]); }
+                if (!quick && Next < 0.1) { events.Add(["Left for another site", "github.com/stephanbredenhann"]); clicks.Add(["landing", (phone ? 351 : 126) + Near(phone ? 70 : 14), (phone ? 925 : 678) + Near(12), "GitHub"]); }
                 if (!quick && Next < 0.05) events.Add([Next < 0.8 ? "Email clicked" : "Phone clicked", null]);
-                if (Next < 0.12) events.Add(["Turned the sky", null]);
                 if (!quick && Next < 0.5)
                 {
-                    // Where "Open the app" sits for the road paving project, the radar and the timetable.
-                    var (section, x, y) = Pick((("work", 729, 328), 5.0), (("work", 261, 883), 4), (("tools", 261, 967), 5));
-                    if (phone) (section, x, y) = section == "tools" ? ("tools", 145, 546) : x > 500 ? ("work", 145, 331) : ("work", 145, 629);
-                    clicks.Add([section, x + Near(phone ? 90 : 30), y + Near(5), "Open the app"]);
+                    // Where "Open the app" sits in each of these.
+                    var (section, y) = Pick((("road-paving", 763), 5.0), (("flight-tracker", 693), 4), (("timetable", 693), 5), (("qr-maker", 641), 2));
+                    var (x, down) = phone ? (232, 926) : (96, y);
+                    clicks.Add([section, x + Near(phone ? 120 : 30), down + Near(14), "Open the app"]);
                 }
-                for (var k = 0; k < Next * 2; k++) clicks.Add([Pick(("work", 5.0), ("tools", 3), ("landing", 3), ("experience", 1)), 150 + Next * 700, 100 + Next * 800, null]);
+                for (var k = 0; k < Next * 2; k++) clicks.Add([Pick(("landing", 5.0), ("road-paving", 3), ("timetable", 2), ("experience", 1)), 150 + Next * 700, 100 + Next * 800, null]);
             }
             else if (path.StartsWith("/blog/"))
             {

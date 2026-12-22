@@ -7,7 +7,7 @@ const store = {
     set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* private mode: it lasts until the page closes */ } },
 };
 
-const tint = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#D5E2F1' : '#0A1220');
+const tint = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#ffffff' : '#000000');
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     store.set('sb-theme', root.dataset.theme);
@@ -15,8 +15,9 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
 });
 tint();
 
-const canvas = document.querySelector<HTMLCanvasElement>('[data-sky]');
-if (canvas) void import('./sky/sky').then((m) => m.startSky(canvas));
+// Without WebGL the page is simply text.
+const canvas = document.querySelector<HTMLCanvasElement>('[data-figure]');
+if (canvas) import('./figure/figure').then((m) => m.startFigure(canvas)).catch(() => canvas.remove());
 
 const code = document.querySelectorAll<HTMLElement>('.prose pre code[class*="language-"]');
 if (code.length) void import('highlight.js/lib/common').then((m) => code.forEach((el) => m.default.highlightElement(el)));

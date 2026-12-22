@@ -16,8 +16,8 @@ COPY Directory.Build.props ./
 COPY src/Site.Api/Site.Api.csproj src/Site.Api/
 RUN dotnet restore src/Site.Api/Site.Api.csproj
 COPY src/Site.Api/ src/Site.Api/
-# The star catalogue, shared with the browser.
-COPY src/Site.Web/src/sky/data.json src/Site.Web/src/sky/
+# The portrait, shared with the browser.
+COPY src/Site.Web/src/figure/face.bin src/Site.Web/src/figure/
 RUN dotnet publish src/Site.Api/Site.Api.csproj -c Release -o /app --no-restore
 # The graphics library ships for every platform; the image only runs on these.
 RUN find /app/runtimes -mindepth 1 -maxdepth 1 ! -name linux-x64 ! -name linux-arm64 -exec rm -r {} +

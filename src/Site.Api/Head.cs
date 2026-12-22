@@ -129,7 +129,7 @@ public sealed class WebAssets(IWebHostEnvironment env)
         return string.Concat(css.Distinct().Select(f => $"<link rel=\"stylesheet\" href=\"/{f}\">")) + $"<script type=\"module\" src=\"/{chunk.File}\"></script>";
     }
 
-    /// <summary>The display font is on screen from the first paint, so the browser should not discover it late.</summary>
-    public string FontPreload => Manifest().Values.SelectMany(c => c.Assets ?? []).FirstOrDefault(a => a.Contains("/fraunces")) is { } font
+    /// <summary>The font is on screen from the first paint, so the browser should not discover it late.</summary>
+    public string FontPreload => Manifest().Values.SelectMany(c => c.Assets ?? []).FirstOrDefault(a => a.Contains("/hanken-") && !a.Contains("italic")) is { } font
         ? $"<link rel=\"preload\" href=\"/{font}\" as=\"font\" type=\"font/woff2\" crossorigin>" : "";
 }

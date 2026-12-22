@@ -41,9 +41,7 @@ public static class PublicApi
             var title = post?.Title ?? name switch { "home" => SiteOptions.Author, "blog" => $"{SiteOptions.Author} writes things down", _ => Content.Apps.FirstOrDefault(t => t.Slug == name)?.Name };
             if (title is null) return await Missing(ctx);
             ctx.Response.Headers.CacheControl = "public, max-age=86400";
-            // Without a moment of its own: tonight at eight, a sky with something in it that stays the same all day.
-            var evening = new DateTimeOffset(DateTimeOffset.UtcNow.ToOffset(Dates.Offset).Date.AddHours(20), Dates.Offset);
-            return Results.Bytes(images.Make(title, post?.PublishedAt ?? evening), "image/png");
+            return Results.Bytes(images.Make(title), "image/png");
         });
 
         foreach (var tool in Content.Apps)

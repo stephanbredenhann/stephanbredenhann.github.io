@@ -5,15 +5,9 @@
 @if (Preview) { <p class="notice">Preview. Only you can see this.</p> }
 <article>
     <header class="post-head">
-        <div>
-            <h1>@_title</h1>
-            @if (Post.Description.Length > 0) { <p class="post-head__lead">@Post.Description</p> }
-            <p class="muted"><time datetime="@Dates.Iso(_at)">@Dates.Long(_at)</time>, <span>@_text.Minutes min read</span>@if (_revised) {<span>. Updated <time datetime="@Dates.Iso(Post.UpdatedAt)">@Dates.Long(Post.UpdatedAt)</time></span>}</p>
-        </div>
-        <figure>
-            @((MarkupString)Sky.Svg(_at, 3.9, $"Star chart of the sky over Pretoria at {Dates.Clock(_at)} on {Dates.Long(_at)}"))
-            <figcaption>Pretoria, @Dates.Clock(_at)</figcaption>
-        </figure>
+        <h1>@_title</h1>
+        @if (Post.Description.Length > 0) { <p class="post-head__lead">@Post.Description</p> }
+        <p class="muted"><time datetime="@Dates.Iso(_at)">@Dates.Long(_at)</time>, <span>@_text.Minutes min read</span>@if (_revised) {<span>. Updated <time datetime="@Dates.Iso(Post.UpdatedAt)">@Dates.Long(Post.UpdatedAt)</time></span>}</p>
     </header>
     <div class="post-body">
         @if (_text.Toc.Count > 2)

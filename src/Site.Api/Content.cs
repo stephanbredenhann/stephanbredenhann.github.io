@@ -1,8 +1,8 @@
 namespace Site;
 
 public sealed record Link(string Text, string Url);
-public sealed record Shot(string Src, int Width, int Height, string Alt);
-public sealed record Project(string Name, string Text, string[] Made, Link[] Links, Shot? Shot = null);
+/// <summary>One screen on the homepage. Shape is what the figure becomes; the names are in Site.Web/src/figure/shapes.ts.</summary>
+public sealed record Project(string Id, string Shape, string Name, string Lead, string More, string[] Made, Link[] Links);
 public sealed record Chapter(string When, string What, string Where, string[] Text, Link[]? Links = null);
 
 /// <summary>The small apps served next to the site. Their own files stay untouched; Head.Inject adds what search engines need.</summary>
@@ -19,35 +19,41 @@ public static class Content
 
     public static readonly Project[] Work =
     [
-        new("Community Road Paving Crowdfunding Platform",
-            "Residents fund road paving together by buying 1 m² sections on an interactive map. It tracks construction progress in real time, with role-based access for buyers and administrators. The project currently serves as a proof of concept for a real-world application.",
+        new("road-paving", "road", "Community Road Paving Crowdfunding Platform",
+            "Residents pave a road together, one square metre at a time.",
+            "They buy 1 m² sections on an interactive map and follow construction as it happens, with separate access for buyers and administrators. For now it is a proof of concept for a real-world application.",
             ["Angular", "TypeScript", ".NET Core", "C#", "Azure"],
-            [new("Open the app", "https://bou.orania.co.za/"), new("Source code", $"{Repo}/Diamant-Laan-Projek")],
-            new("/work/stadsboufonds.webp", 1600, 1000, "The Stadsboufonds homepage: a dirt road, and a counter showing how many square metres are paid for")),
-        new("ADS-B Flight Tracker, South Africa",
-            "Live aircraft on a map, from public ADS-B data. Positions come from the airplanes.live API and photos of each plane from planespotters.net.",
+            [new("Open the app", "https://bou.orania.co.za/"), new("Source code", $"{Repo}/Diamant-Laan-Projek")]),
+        new("flight-tracker", "radar", "ADS-B Flight Tracker, South Africa",
+            "Every aircraft over South Africa, live on a map.",
+            "It uses public ADS-B data. Positions come from the airplanes.live API and photos of each plane from planespotters.net.",
             ["Angular", "TypeScript", "Leaflet"],
-            [new("Open the app", "/radar/"), new("Source code", $"{Repo}/Radar---South-Africa-ADS-B-Radar")],
-            new("/work/radar.webp", 1280, 800, "A map of South Africa with 27 aircraft on it and a list of callsigns")),
-        new("Better Notes",
-            "An AI-first notes and planning app where you bring your own key. Type or speak freely; the text goes to your own OpenAI-compatible API and comes back as notes, todos and groceries. Local-first, with no accounts and no backend of its own.",
+            [new("Open the app", "/radar/"), new("Source code", $"{Repo}/Radar---South-Africa-ADS-B-Radar")]),
+        new("better-notes", "voice", "Better Notes",
+            "Say it out loud. It comes back as notes, todos and groceries.",
+            "An AI-first planning app where you bring your own key: the text goes to your own OpenAI-compatible API. Local-first, with no accounts and no backend of its own.",
             ["Expo", "React Native", "TypeScript", "expo-sqlite", "DeepSeek"],
             [new("Download for Android", $"{Repo}/Better-Notes/releases/download/v0.1/Better.Notes.v0.1.apk"), new("Source code", $"{Repo}/Better-Notes")]),
-        new("LocalKanban",
-            "A minimal, fully local kanban board for Linux. Multiple boards, drag and drop, due dates, coloured labels and live search. No network and no accounts: the data stays in JSON files on your machine.",
+        new("local-kanban", "board", "LocalKanban",
+            "A kanban board for Linux that never goes online.",
+            "Multiple boards, drag and drop, due dates, coloured labels and live search. No accounts: the data stays in JSON files on your machine.",
             ["C#", ".NET 8", "Avalonia UI", "Linux"],
             [new("Source code", $"{Repo}/local_kanban")]),
     ];
 
     public static readonly Project[] Tools =
     [
-        new("TUKS Timetable Builder",
-            "Work out a University of Pretoria weekly timetable from the official class data. Search modules, try lecture and tutorial groups against each other, see what clashes, then save the result as a PDF.",
-            ["HTML", "CSS", "JavaScript"], [new("Open the app", "/timetable/"), new("Source code", $"{Source}/timetable")],
-            new("/work/timetable.webp", 1280, 800, "A week of lectures and tutorials in the timetable builder")),
-        new("Background Remover", "Remove image backgrounds entirely in your browser. The photo never leaves your device.",
+        new("timetable", "week", "TUKS Timetable Builder",
+            "A University of Pretoria week without clashes.",
+            "Search modules in the official class data, try lecture and tutorial groups against each other, see what clashes, then save the result as a PDF.",
+            ["HTML", "CSS", "JavaScript"], [new("Open the app", "/timetable/"), new("Source code", $"{Source}/timetable")]),
+        new("background-remover", "cutout", "Background Remover",
+            "Cut out a photo without uploading it.",
+            "It runs entirely in your browser. The photo never leaves your device.",
             ["HTML", "CSS", "JavaScript"], [new("Open the app", "/bg-remover/"), new("Source code", $"{Source}/bg-remover")]),
-        new("Free QR Code Maker", "Make QR codes for a website, a contact card or plain text. Runs entirely in your browser.",
+        new("qr-maker", "code", "Free QR Code Maker",
+            "QR codes for a website, a contact card or plain text.",
+            "It runs entirely in your browser, with no account.",
             ["HTML", "CSS", "JavaScript"], [new("Open the app", "/qr-maker/"), new("Source code", $"{Source}/qr-maker")]),
     ];
 

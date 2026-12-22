@@ -1,35 +1,30 @@
 @inject Head Heads
 @inject SiteOptions Options
 <Shell Meta="_meta" HasPosts="@(Posts.Count > 0)" Home="true">
-<canvas class="sky" data-sky aria-hidden="true"></canvas>
+<canvas class="figure" data-figure aria-hidden="true"></canvas>
 
-<section id="landing" class="hero" data-look="south" aria-labelledby="name">
-    <canvas class="ridge" data-ridge aria-hidden="true"></canvas>
-    <h1 id="name" class="hero__name"><span>Stephan</span> <span>Bredenhann</span></h1>
-    <div class="hero__foot">
-        <p class="hero__line">Third-year BIT in Information Science at the University of Pretoria</p>
-        <p class="hero__links">
-            <a class="button button--main" href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV</a>
-            <a class="button" href="https://github.com/stephanbredenhann" rel="me">GitHub</a>
-            <a class="button" href="https://linkedin.com/in/stephan-bredenhann-a67803326" rel="me">LinkedIn</a>
+<section id="landing" class="scene" data-shape="face" aria-labelledby="name">
+    <div class="scene__text">
+        <h1 id="name">Stephan Bredenhann</h1>
+        <p class="scene__lead">Third-year BIT in Information Science at the University of Pretoria</p>
+        <p class="links">
+            <a class="button" href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV</a>
+            <a href="https://github.com/stephanbredenhann" rel="me">GitHub</a>
+            <a href="https://linkedin.com/in/stephan-bredenhann-a67803326" rel="me">LinkedIn</a>
         </p>
-        <p class="hero__sky" data-sky-caption>The sky over Pretoria, right now.</p>
     </div>
 </section>
 
-<div class="ground">
-    <section id="work" class="part" aria-labelledby="work-h">
-        <h2 id="work-h">Work</h2>
-        <div class="projects">
-            @foreach (var p in Content.Work) { <ProjectCard Project="p" /> }
-        </div>
-    </section>
-    <section id="tools" class="part" aria-labelledby="tools-h">
-        <h2 id="tools-h">Tools</h2>
-        <div class="projects projects--tools">
-            @foreach (var p in Content.Tools) { <ProjectCard Project="p" /> }
-        </div>
-    </section>
+<div id="work">
+    <h2 class="sr">Work</h2>
+    @foreach (var p in Content.Work) { <ProjectCard Project="p" /> }
+</div>
+<div id="tools">
+    <h2 class="sr">Tools</h2>
+    @foreach (var p in Content.Tools) { <ProjectCard Project="p" /> }
+</div>
+
+<div class="written" data-shape="away">
     @if (Posts.Count > 0)
     {
         <section id="writing" class="part" aria-labelledby="writing-h">
@@ -56,8 +51,8 @@
     </section>
 </div>
 
-<section id="contact" class="finale" data-look="north" aria-labelledby="contact-h">
-    <address>
+<section id="contact" class="scene finale" data-shape="face" aria-labelledby="contact-h">
+    <address class="scene__text">
         <h2 id="contact-h">Say hello</h2>
         @if (Options.Email.Length > 0) { <p class="finale__mail"><a href="@($"mailto:{Options.Email}")">@Options.Email</a></p> }
         else { <p class="finale__mail"><a href="https://linkedin.com/in/stephan-bredenhann-a67803326">Message me on LinkedIn</a></p> }
@@ -66,9 +61,7 @@
             <div><dt>Phone</dt><dd><a href="tel:+27715660997">+27 71 566 0997</a></dd></div>
             <div><dt>Address</dt><dd>1233 Burnett Street, Hatfield, Pretoria, South Africa</dd></div>
         </dl>
-        <p class="finale__later">The same night, facing north three hours later.</p>
     </address>
-    <canvas class="ridge" data-ridge aria-hidden="true"></canvas>
     <footer class="finale__foot"><SmallPrint /></footer>
 </section>
 </Shell>

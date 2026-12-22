@@ -4,7 +4,7 @@
 <header class="title">
     <h1>@(Tag ?? "Blog")</h1>
     @if (Tag is not null) { <p><a href="/blog">All posts</a></p> }
-    else { <p>@(Posts.Count > 0 ? "Each star chart is the sky over Pretoria at the minute that post went up." : "Nothing published yet.")</p> }
+    else { <p>@(Posts.Count > 0 ? "What I learn while building things." : "Nothing published yet.")</p> }
     @if (_tags.Length > 0) { <p class="tags">@foreach (var t in _tags) { <a class="tag" href="/blog/tag/@Slug(t)">@t</a> }</p> }
 </header>
 <ol class="entries" data-section="posts">@foreach (var p in Posts) { <Entry Post="p" /> }</ol>
