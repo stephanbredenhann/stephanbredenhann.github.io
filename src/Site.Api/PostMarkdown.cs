@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Markdig;
+using Markdig.Helpers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -7,7 +8,7 @@ using Markdig.Syntax.Inlines;
 namespace Site;
 
 public sealed record Heading(string Id, int Level, string Text);
-public sealed record Rendered(string Html, string Text, IReadOnlyList<Heading> Toc, int Words, string? FirstImage, int Images, int MissingAlt, int InternalLinks)
+public sealed record Rendered(string Html, string Text, IReadOnlyList<Heading> Toc, int Words, string? FirstImage, int Images, int MissingAlt, int InternalLinks, IReadOnlyList<string> GraphProblems)
 {
     public int Minutes => Math.Max(1, (int)Math.Round(Words / 220.0));
 }
@@ -59,6 +60,14 @@ public static partial class PostMarkdown
             else if (Uri.TryCreate(url, UriKind.Absolute, out var to) && to.Scheme != "file" && to.Authority != site.Authority) link.GetAttributes().AddProperty("rel", "noopener");
             else if (url.StartsWith('/') || Uri.IsWellFormedUriString(url, UriKind.Absolute)) internalLinks++;
         }
+        var problems = new List<string>();
+        foreach (var block in doc.Descendants<FencedCodeBlock>().Where(b => b.Info is "graph" or "chart").ToList())
+        {
+            var (html, problem) = Graph.Draw(block.Arguments?.Trim().ToLowerInvariant() is { Length: > 0 } kind ? kind : "line", block.Lines.ToString());
+            if (problem is not null) problems.Add(problem);
+            var parent = block.Parent!;
+            parent[parent.IndexOf(block)] = new HtmlBlock(null) { Lines = new StringLineGroup(html) };
+        }
         foreach (var code in doc.Descendants<CodeBlock>()) code.GetAttributes().AddPropertyIfNotExist("tabindex", "0");
         foreach (var h in doc.Descendants<HeadingBlock>())
         {
@@ -82,7 +91,7 @@ public static partial class PostMarkdown
             inline.AppendChild(anchor);
         }
         var plain = string.Join('\n', doc.Descendants<LeafBlock>().Where(b => b is not CodeBlock and not HtmlBlock).Select(b => PlainText(b.Inline)));
-        return new(doc.ToHtml(Pipeline), plain, toc, Word.Count(plain), firstImage, images, missingAlt, internalLinks);
+        return new(doc.ToHtml(Pipeline), plain, toc, Word.Count(plain), firstImage, images, missingAlt, internalLinks, problems);
     }
 
     static string PlainText(ContainerInline? inline) => inline is null ? "" : string.Concat(inline.Descendants().Select(x => x switch

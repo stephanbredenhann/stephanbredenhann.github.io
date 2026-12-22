@@ -83,7 +83,42 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access ac
                 "Sample post for the demo.\n\n## The export\n\nEvery class is spread over several lines.\n\n## The parser\n\nIt refuses to guess: a row that does not add up stops the build.\n\n## The result\n\nTry the [timetable builder](/timetable/)."),
             (41, "Removing backgrounds without uploading the photo", "A segmentation model runs well inside a browser tab now. What it costs, and when it is worth it.", ["javascript", "privacy"],
                 "Sample post for the demo.\n\n## Forty megabytes\n\nThat is the model, downloaded once.\n\n## Nothing leaves\n\nThe [background remover](/bg-remover/) has no server part."),
-            (66, "Tutoring first years: what they get stuck on", "It is rarely the syntax. Notes from a year of INL 110 and INL 120.", ["teaching"], "Sample post for the demo.\n\nMost questions are about reading the question."),
+            (66, "Tutoring first years: what they get stuck on", "It is rarely the syntax. Notes from a year of INL 110 and INL 120.", ["teaching"], 
+                """
+                Sample post for the demo. The numbers in it are made up.
+
+                ## When the questions come
+
+                ```graph line
+                title: Questions per week
+                note: Made-up numbers for the demo.
+
+                Week, INL 110, INL 120
+                1, 12, 8
+                2, 18, 11
+                3, 31, 15
+                4, 24, 22
+                5, 29, 38
+                6, 46, 41
+                7, 38, 30
+                ```
+
+                ## What they are about
+
+                Most questions are about reading the question.
+
+                ```graph bars
+                title: What a question turned out to be about
+                unit: %
+                note: Made-up numbers for the demo.
+
+                Subject, Share
+                Reading the question, 46
+                Loops, 21
+                Installing something, 18
+                Syntax, 15
+                ```
+                """),
         ];
         foreach (var (ago, title, description, tags, body) in samples)
         {

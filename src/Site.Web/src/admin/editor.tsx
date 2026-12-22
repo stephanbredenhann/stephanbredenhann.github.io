@@ -4,7 +4,9 @@ import { useBlocker, useNavigate, useParams } from 'react-router';
 import { ArtMaker, Piece, type Start } from './art';
 import { api, queries, send, type Me, type Post } from './api';
 import { num, when } from './format';
-import { Problem, Table } from './ui';
+import { GraphMaker } from './graph';
+import { block, type GraphText } from './graph-text';
+import { Problem, Table, useDebounced } from './ui';
 
 interface Revision { id: number; ts: string; title: string; body: string }
 interface Preview { html: string; words: number; minutes: number; checks: { ok: boolean; text: string }[]; summary: string }
@@ -27,7 +29,7 @@ const tagList = (s: string) => s.split(',').map((t) => t.trim()).filter(Boolean)
 function Editor({ initial }: { initial: Post }) {
     const go = useNavigate(), id = initial.id, site = queries.getQueryData<Me>(['me'])?.site ?? location.origin;
     const [post, setPost] = useState(initial), [form, setForm] = useState(() => fields(initial)), [dirty, setDirty] = useState(false), [status, setStatus] = useState('');
-    const [history, setHistory] = useState<Revision[] | null>(null), [over, setOver] = useState(false), [making, setMaking] = useState<Start | null>(null);
+    const [history, setHistory] = useState<Revision[] | null>(null), [over, setOver] = useState(false), [making, setMaking] = useState<Start | null>(null), [graphing, setGraphing] = useState<{ start: GraphText | null } | null>(null);
     const body = useRef<HTMLTextAreaElement>(null), chooser = useRef<HTMLInputElement>(null);
     // What the timers and shortcuts below need is always the newest value, not the one from the render that made them.
     const now = useRef({ form, post, dirty, slugTouched: false, dateTouched: false }), queue = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef(0);
@@ -136,6 +138,18 @@ function Editor({ initial }: { initial: Post }) {
         const text = `![${(alt || 'Describe this image').replace(/[[\]]/g, '')}](${url})`;
         if (target.current) insert(text, ...target.current); else insert(`\n${text}\n`);
     }
+    /** With the cursor in a graph, that graph is opened again. */
+    function makeGraph() {
+        const found = block.at(body.current!.value, body.current!.selectionStart);
+        target.current = found && [found.from, found.to];
+        setGraphing({ start: found?.graph ?? null });
+    }
+    function placeGraph(text: string) {
+        if (target.current) return insert(text, ...target.current);
+        // A block of its own, so it never ends up in the middle of a sentence.
+        const { value, selectionStart: from, selectionEnd: to } = body.current!;
+        insert(`${/(^|\n\n)$/.test(value.slice(0, from)) ? '' : /\n$/.test(value.slice(0, from)) ? '\n' : '\n\n'}${text}${/^\n\n/.test(value.slice(to)) ? '' : /^\n/.test(value.slice(to)) ? '\n' : '\n\n'}`);
+    }
     const paste = (e: ClipboardEvent) => { const files = [...e.clipboardData.files]; if (files.length) { e.preventDefault(); void upload(files); } };
     const drop = (e: DragEvent) => { setOver(false); if (e.dataTransfer.files.length) { e.preventDefault(); void upload([...e.dataTransfer.files]); } };
 
@@ -197,7 +211,7 @@ function Editor({ initial }: { initial: Post }) {
             <div>
                 <div className="tools">
                     {tool('Heading', prefix('## '))}{tool('Bold', wrap('**'), 'Ctrl+B')}{tool('Italic', wrap('*'), 'Ctrl+I')}{tool('Link', wrap('[', '](https://)'), 'Ctrl+K')}{tool('List', prefix('- '))}{tool('Quote', prefix('> '))}
-                    {tool('Code', wrap('\n```js\n', '\n```\n', 'code'))}{tool('Image', () => chooser.current!.click())}{tool('Character art', () => void makeArt(), 'Put the cursor on an image to turn that one into characters')}
+                    {tool('Code', wrap('\n```js\n', '\n```\n', 'code'))}{tool('Image', () => chooser.current!.click())}{tool('Character art', () => void makeArt(), 'Put the cursor on an image to turn that one into characters')}{tool('Graph', makeGraph, 'Put the cursor in a graph to change that one')}
                     <input ref={chooser} type="file" accept="image/*" multiple hidden onChange={(e) => { void upload([...e.target.files!]); e.target.value = ''; }} />
                 </div>
                 <textarea ref={body} className={`editor__body${over ? ' is-over' : ''}`} aria-label="Post, in Markdown" placeholder="Write in Markdown. Drop or paste images straight in." spellCheck value={form.body}
@@ -240,13 +254,8 @@ function Editor({ initial }: { initial: Post }) {
             </div>
         </div>
         {making && <ArtMaker start={making} onClose={() => setMaking(null)} onHead={(art) => change({ art })} onText={placeArt} />}
+        {graphing && <GraphMaker start={graphing.start} onClose={() => setGraphing(null)} onText={placeGraph} />}
     </>;
-}
-
-function useDebounced<T>(value: T, ms: number) {
-    const [settled, set] = useState(value);
-    useEffect(() => { const t = setTimeout(() => set(value), ms); return () => clearTimeout(t); }, [value, ms]);
-    return settled;
 }
 
 /** Photos from a phone are huge. Shrink them here, so the server never has to. */

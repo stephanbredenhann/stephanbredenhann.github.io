@@ -19,6 +19,17 @@ admin.
 - **Access requests** for the private projects, stored and then mailed through Resend.
 - **Character art in posts.** The admin turns a photo into a figure like the portrait, in the browser. How that works:
   [tools/character-art](tools/character-art/README.md).
+- **Graphs in posts.** Lines, bars, points and tables from numbers pasted out of a spreadsheet, drawn by the server
+  (`Graph.cs`). In the text they are a block:
+
+      ```graph line
+      title: Visitors
+      unit: %
+
+      Month, Phones, Computers
+      Jan, 40, 60
+      Feb, 45, 55
+      ```
 - **Statistics without cookies or third parties.** What is recorded is described at `/privacy`.
 
 ```

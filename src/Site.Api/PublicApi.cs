@@ -151,7 +151,7 @@ public static class PublicApi
     static string Feed(List<Post> live, Posts posts, SiteOptions site)
     {
         // Feed readers show the post elsewhere, so links and images need the full address.
-        string Absolute(Post p) => posts.Rendered(p).Html.Replace("src=\"/", $"src=\"{site.Url}/").Replace("href=\"/", $"href=\"{site.Url}/")
+        string Absolute(Post p) => Graph.NumbersOnly(posts.Rendered(p).Html).Replace("src=\"/", $"src=\"{site.Url}/").Replace("href=\"/", $"href=\"{site.Url}/")
             .Replace("href=\"#", $"href=\"{site.Url}/blog/{p.Slug}#").Replace("]]>", "]]]]><![CDATA[>");
         var items = live.Take(30).Select(p =>
             $"""

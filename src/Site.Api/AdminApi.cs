@@ -186,6 +186,7 @@ public static partial class AdminApi
         Add(r.Words >= 300, $"{r.Words} words", $"{r.Words} words so far. Under 300 rarely ranks for anything");
         Add(r.Words < 400 || r.Toc.Count > 1, "Has subheadings", "Break it up with ## subheadings");
         Add(r.MissingAlt == 0, r.Images > 0 ? "Every image has a description" : "No images to describe", $"Describe {(r.MissingAlt == 1 ? "one image" : $"{r.MissingAlt} images")}: ![what it shows](…)");
+        if (r.GraphProblems.Count > 0) Add(false, "", $"Fix a graph: {r.GraphProblems[0]}");
         Add(r.InternalLinks > 0, "Links to another page on this site", "Link to one of your other pages or tools");
         Add(tags.Length > 0, "Tagged", "Add a tag or two so related posts find each other");
         return list;

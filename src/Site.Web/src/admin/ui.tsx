@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { country, language, num, pct } from './format';
 
@@ -59,3 +59,9 @@ export function Change({ now, before, downIsGood = false }: { now: number; befor
 
 export const Problem = ({ error, retry }: { error: Error; retry?: () => void }) =>
     <div className="row"><p className="problem" role="alert">That did not load: {error.message}</p>{retry && <button type="button" onClick={retry}>Try again</button>}</div>;
+
+export function useDebounced<T>(value: T, ms: number) {
+    const [settled, set] = useState(value);
+    useEffect(() => { const t = setTimeout(() => set(value), ms); return () => clearTimeout(t); }, [value, ms]);
+    return settled;
+}
