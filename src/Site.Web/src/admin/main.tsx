@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, NavLink, Outlet, RouterProvider, ScrollRestoration, useLocation, useSearchParams } from 'react-router';
 import './admin.css';
+import { AccessRequests } from './access';
 import { api, queries, send, type Me } from './api';
 import { Tip } from './charts';
 import { ClickMap } from './clicks';
@@ -17,7 +18,7 @@ declare module 'react' { interface CSSProperties { '--c'?: string } }
 
 const NAV: [group: string, items: [name: string, to: string][]][] = [
     ['Visitors', [['Overview', '/'], ['Live', '/live'], ['Audience', '/audience'], ['Pages', '/pages'], ['Behaviour', '/behaviour'], ['Click map', '/clicks']]],
-    ['Site', [['Speed and errors', '/speed'], ['Crawlers', '/crawlers'], ['Links', '/links']]],
+    ['Site', [['Speed and errors', '/speed'], ['Crawlers', '/crawlers'], ['Links', '/links'], ['Access requests', '/access']]],
     ['Writing', [['Posts', '/posts']]],
 ];
 
@@ -51,7 +52,7 @@ const router = createBrowserRouter([{
         { index: true, Component: report('Overview', Overview, (q) => <a className="button" href={`/admin/api/export.csv?${q}`} download>Export CSV</a>) },
         { path: 'live', Component: LivePage }, { path: 'audience', Component: report('Audience', Audience) }, { path: 'pages', Component: report('Pages', PagesReport) },
         { path: 'behaviour', Component: report('Behaviour', Behaviour) }, { path: 'clicks', Component: ClickMap }, { path: 'speed', Component: report('Speed and errors', Speed) },
-        { path: 'crawlers', Component: report('Crawlers', Crawlers) }, { path: 'links', Component: Links }, { path: 'posts', Component: PostList }, { path: 'posts/:id', Component: EditorPage },
+        { path: 'crawlers', Component: report('Crawlers', Crawlers) }, { path: 'links', Component: Links }, { path: 'access', Component: AccessRequests }, { path: 'posts', Component: PostList }, { path: 'posts/:id', Component: EditorPage },
         { path: '*', element: <p className="note">There is no page here.</p> },
     ],
 }], { basename: '/admin' });

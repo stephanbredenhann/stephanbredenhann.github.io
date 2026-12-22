@@ -11,10 +11,12 @@ ASP.NET Core 10 (minimal API, EF Core), React with TypeScript, and Postgres.
 Visitors and search engines get plain HTML from .NET, so pages are complete before any script runs. React runs the
 admin.
 
-- **One figure made of 11 714 characters.** It arrives as a flat page of text, rises into a portrait, and turns into
+- **One figure made of 8 865 characters.** It arrives as a flat page of text, rises into a portrait, and turns into
   something else for every project you scroll to. Drawn with three.js. Without WebGL, or with reduced motion switched
   on, the page works just the same.
 - **The portrait is in the share image of every post**, next to its title.
+- **A DNS lookup** at `/dns/`: every record of a domain, and its subdomains from public certificate logs.
+- **Access requests** for the private projects, stored and then mailed through Resend.
 - **Statistics without cookies or third parties.** What is recorded is described at `/privacy`.
 
 ```
@@ -25,9 +27,13 @@ src/Site.Api/       the server
   Content.cs          the text of the CV and projects
   Head.cs             titles, descriptions, structured data
   Posts.cs            publishing rules; PostMarkdown.cs turns Markdown into HTML
+  Dns.cs              the DNS lookup; Subdomains.cs searches the certificate logs
+  Access.cs           requests to see private code
+  RoadFund.cs         reads how much the paving project has raised
   Analytics.cs        stores visits; Reports.cs turns them into the dashboard
 src/Site.Web/       everything that runs in the browser, built by Vite into Site.Api/wwwroot
-  src/figure/         the figure; shapes.ts has the shapes, face.bin the portrait (shared with the server)
+  src/figure/         the figure; shapes.ts has the shapes, face.bin the portrait (shared with the server),
+                      elephant.bin the elephant
   src/pulse.ts        page statistics
   src/admin/          the React admin
   public/             files served as they are, including the tools (timetable, radar, bg-remover, qr-maker, benchmark)
@@ -64,7 +70,7 @@ points at the VPS**, otherwise the live site breaks. The VPS can run this branch
 2. `cp deploy/.env.example deploy/.env` and fill it in. The file explains each setting. To try the site first, set
    `SITE_HOST` to a staging subdomain.
 3. Add `deploy/Caddyfile.snippet` to the Caddyfile (with the staging name, if you use one) and reload Caddy.
-4. `./deploy/deploy.sh --force`
+4. `./deploy/deploy.sh --force`. The DNS lookup asks 1.1.1.1 and 8.8.8.8, so port 53 has to be open outwards.
 5. Look around, then point the domain's `A` and `AAAA` records at the VPS. Lower their TTL to 300 a day earlier.
 6. In the GitHub repo settings, remove the custom domain and switch Pages off. Then merge.
 7. In Google Search Console, submit `/sitemap.xml` again. The verification file is still served.

@@ -73,24 +73,26 @@ public sealed partial class Head(SiteOptions site, WebAssets assets)
     [GeneratedRegex(@"<title>[\s\S]*?</title>\s*|<meta (charset|name=""viewport""|name=""description"")[^>]*>\s*", RegexOptions.IgnoreCase)]
     private static partial Regex Replaced { get; }
 
+    public Meta About(Tool tool) => new(tool.Title, tool.Description, tool.Path)
+    {
+        Image = $"/og/{tool.Slug}.png",
+        Index = !tool.Hidden,
+        Data =
+        [
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebApplication", ["@id"] = $"{site.Url}{tool.Path}#app", ["name"] = tool.Name, ["url"] = site.Url + tool.Path, ["description"] = tool.Description,
+                ["applicationCategory"] = tool.Category, ["operatingSystem"] = "Any", ["browserRequirements"] = tool.Rendered ? "Any browser" : "Requires JavaScript", ["isAccessibleForFree"] = true,
+                ["offers"] = new Dictionary<string, object> { ["@type"] = "Offer", ["price"] = "0", ["priceCurrency"] = "ZAR" }, ["author"] = Writer,
+            },
+            Crumbs(("Home", "/"), (tool.Name, tool.Path)),
+        ],
+    };
+
     /// <summary>A tool's own page, with titles, share previews and statistics added.</summary>
     public string Inject(Tool tool, string html)
     {
-        var meta = new Meta(tool.Title, tool.Description, tool.Path)
-        {
-            Image = $"/og/{tool.Slug}.png",
-            Index = !tool.Hidden,
-            Data =
-            [
-                new Dictionary<string, object>
-                {
-                    ["@type"] = "WebApplication", ["@id"] = $"{site.Url}{tool.Path}#app", ["name"] = tool.Name, ["url"] = site.Url + tool.Path, ["description"] = tool.Description,
-                    ["applicationCategory"] = tool.Category, ["operatingSystem"] = "Any", ["browserRequirements"] = "Requires JavaScript", ["isAccessibleForFree"] = true,
-                    ["offers"] = new Dictionary<string, object> { ["@type"] = "Offer", ["price"] = "0", ["priceCurrency"] = "ZAR" }, ["author"] = Writer,
-                },
-                Crumbs(("Home", "/"), (tool.Name, tool.Path)),
-            ],
-        };
+        var meta = About(tool);
         var icon = html.Contains("rel=\"icon\"") ? "" : "<link rel=\"icon\" href=\"/icon.png\" type=\"image/png\">";
         html = Replaced.Replace(html, "").Replace("<html lang=\"en\"", "<html lang=\"en-ZA\"");
         var at = html.IndexOf("<head>", StringComparison.OrdinalIgnoreCase) + 6;

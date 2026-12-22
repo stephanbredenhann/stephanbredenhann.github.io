@@ -26,14 +26,26 @@ builder.Services.AddSingleton(sp => SiteOptions.From(sp.GetRequiredService<IConf
 builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(sp.GetRequiredService<IConfiguration>().GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is missing")));
 builder.Services.AddDbContextFactory<AppDb>((sp, o) => o.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()).UseSnakeCaseNamingConvention());
 builder.Services.AddSingleton<Sql>().AddSingleton<Live>().AddSingleton<Analytics>().AddSingleton<Posts>().AddSingleton<Reports>().AddSingleton<ShareImage>().AddSingleton<Doorman>()
-    .AddSingleton<WebAssets>().AddSingleton<Head>().AddSingleton<HitLog>().AddSingleton<Demo>();
+    .AddSingleton<WebAssets>().AddSingleton<Head>().AddSingleton<HitLog>().AddSingleton<Demo>()
+    .AddSingleton<Access>().AddSingleton<RoadFund>().AddSingleton<Site.Dns>().AddSingleton<Subdomains>().AddSingleton<IResolver, PublicResolver>();
+builder.Services.AddHttpClient();
+builder.Services.AddMemoryCache(o => o.SizeLimit = 1000);
 builder.Services.AddHostedService(sp => sp.GetRequiredService<HitLog>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<RoadFund>());
 builder.Services.AddHostedService<Housekeeper>();
 builder.Services.AddRazorComponents();
 builder.Services.AddAuthentication("admin").AddScheme<AuthenticationSchemeOptions, AdminCookie>("admin", null);
 builder.Services.AddAuthorization();
-builder.Services.AddRateLimiter(o => o.AddPolicy("pulse", ctx => RateLimitPartition.GetFixedWindowLimiter(
-    ctx.Connection.RemoteIpAddress?.ToString() ?? "", _ => new() { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) })));
+builder.Services.AddRateLimiter(o =>
+{
+    void PerVisitor(string name, int permits, TimeSpan window) => o.AddPolicy(name, ctx => RateLimitPartition.GetFixedWindowLimiter(PublicApi.Household(ctx.Connection.RemoteIpAddress), _ => new() { PermitLimit = permits, Window = window }));
+    PerVisitor("pulse", 120, TimeSpan.FromMinutes(1));
+    PerVisitor("dns", 30, TimeSpan.FromMinutes(1));
+    PerVisitor("names", 10, TimeSpan.FromMinutes(1));
+    PerVisitor("access", 8, TimeSpan.FromHours(1));
+    o.RejectionStatusCode = 429;
+    o.OnRejected = (c, _) => new(c.HttpContext.Request.Path.StartsWithSegments("/api") ? Task.CompletedTask : c.HttpContext.Response.WriteAsync("That was a lot of requests in a short time. Try again in a while.", CancellationToken.None));
+});
 
 var app = builder.Build();
 var site = app.Services.GetRequiredService<SiteOptions>();

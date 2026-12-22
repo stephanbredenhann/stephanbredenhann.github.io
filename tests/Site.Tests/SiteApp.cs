@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,7 +43,10 @@ public sealed class SiteApp : WebApplicationFactory<Program>, IAsyncLifetime
             ["ConnectionStrings:Default"] = $"{Postgres};Database=site_test_{Guid.NewGuid():N};Maximum Pool Size=20",
             ["SITE_URL"] = Base,
             ["ADMIN_PASSWORD"] = Password,
-            ["CONTACT_EMAIL"] = "hello@example.com",
+            ["RESEND_API_KEY"] = "re_test",
+            ["RESEND_FROM"] = "Site <site@example.com>",
+            // Tests never ask the real services.
+            ["ROAD_STATS_URL"] = "",
             ["Uploads:Root"] = _uploads,
             // The test client is the proxy, so tests can pretend to be different visitors.
             ["ForwardedHeaders:KnownNetworks"] = "127.0.0.1,::1",
@@ -50,7 +54,15 @@ public sealed class SiteApp : WebApplicationFactory<Program>, IAsyncLifetime
             // Creating the database starts with a connection that fails, which EF reports as an error.
             ["Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Connection"] = "None",
         }) builder.UseSetting(key, value);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IResolver>(Resolver);
+            services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => Outside));
+        });
     }
+
+    public FakeResolver Resolver { get; } = new();
+    public FakeOutside Outside { get; } = new();
 
     public ValueTask InitializeAsync()
     {
@@ -94,6 +106,35 @@ public sealed class SiteApp : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async Task<string> Text(string path) => (await Ask(path)).Text;
     public async Task<long> Count(string from, params object?[] args) => (await Sql.One($"select count(*) as n from {from}", args)).Get<long>("n");
+}
+
+/// <summary>Answers from a zone written in the test. Everything else does not exist.</summary>
+public sealed class FakeResolver : IResolver
+{
+    public Dictionary<(string Name, string Type), string[]> Zone { get; } = [];
+    public Task<DnsReply> Ask(string name, int type, CancellationToken stop)
+    {
+        var kind = DnsWire.TypeName(type);
+        // An alias answers whatever is asked, as it does on the internet.
+        if (Zone.ContainsKey((name, "CNAME"))) kind = "CNAME";
+        if (Zone.TryGetValue((name, kind), out var values)) return Task.FromResult(new DnsReply("NoError", false, [.. values.Select(v => new DnsEntry(kind, name, 300, v))]));
+        return Task.FromResult(new DnsReply(Zone.Keys.Any(k => k.Name == name || k.Name.EndsWith("." + name)) ? "NoError" : "NotExistentDomain", false, []));
+    }
+}
+
+/// <summary>Every service the server calls. A test says what a host answers, and reads what was sent.</summary>
+public sealed class FakeOutside : HttpMessageHandler
+{
+    public Dictionary<string, (HttpStatusCode Code, string Body)> Answers { get; } = [];
+    public System.Collections.Concurrent.ConcurrentQueue<(HttpRequestMessage Request, string Body)> Sent { get; } = [];
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+    {
+        Sent.Enqueue((request, request.Content is null ? "" : await request.Content.ReadAsStringAsync(stop)));
+        var (code, body) = Answers.GetValueOrDefault(request.RequestUri!.Host, (HttpStatusCode.ServiceUnavailable, ""));
+        return new(code) { Content = new StringContent(body) };
+    }
+    // The client factory throws handlers away after two minutes; this one is shared.
+    protected override void Dispose(bool disposing) { }
 }
 
 public sealed record Answer(HttpStatusCode Code, byte[] Bytes, Dictionary<string, string> Headers)

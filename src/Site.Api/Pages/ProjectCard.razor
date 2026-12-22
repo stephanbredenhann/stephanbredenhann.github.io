@@ -2,17 +2,23 @@
     <div class="scene__text">
         <h3 id="@($"{Project.Id}-h")">@Project.Name</h3>
         <p class="scene__lead">@Project.Lead</p>
+        @if (Road is { } r) { <p class="scene__count"><b>R@(Road.Number(r.Raised)) raised</b> @(r.Raised >= r.Goal ? "and the R2 million goal is met." : "towards the R2 million goal.")</p> }
         <p class="scene__more">@Project.More</p>
         <p class="scene__more">@string.Join(", ", Project.Made)</p>
-        <p class="links">
+        <div class="links">
             @for (var i = 0; i < Project.Links.Length; i++)
             {
                 var link = Project.Links[i];
                 <a href="@link.Url" class="@(i == 0 ? "button" : null)">@link.Text<span class="sr">, @Project.Name</span></a>
             }
-        </p>
+            @if (Project.Private.Length > 0)
+            {
+                <details class="ask-for"><summary>Request access<span class="sr"> to the source of @Project.Name</span></summary><AccessForm Project="Project" /></details>
+            }
+        </div>
     </div>
 </section>
 @code {
     [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter] public Road? Road { get; set; }
 }

@@ -1,0 +1,22 @@
+@* Fetched by the DNS page once the certificate logs have answered. *@
+<div data-count="@Report.Live.Count">
+@if (!Report.Reached) { <p>The certificate logs did not answer, so these are only the usual names. Look again in a minute.</p> }
+@if (Report.Sources.Length == 1) { <p class="muted">Only @Report.Sources[0] answered, so some may be missing. Look again in a minute.</p> }
+@if (Report.Live.Count == 0) { <p>None found.</p> }
+else
+{
+    <ul>
+        @foreach (var s in Report.Live)
+        {
+            <li class="dns__sub"><a href="/dns/?name=@Uri.EscapeDataString(s.Name)">@s.Name</a><span class="muted">@string.Join(", ", s.Leads)@(s.At is { } at ? $" ({at})" : "")</span></li>
+        }
+    </ul>
+}
+@if (Report.Gone.Count > 0)
+{
+    <details class="dns__more"><summary>@Report.Gone.Count that had a certificate but lead nowhere now</summary><p class="dns__gone">@string.Join(", ", Report.Gone)</p></details>
+}
+@if (Report.Wildcards.Count > 0) { <p class="dns__absent">Certificates for @string.Join(", ", Report.Wildcards.Take(12))@(Report.Wildcards.Count > 12 ? $" and {Report.Wildcards.Count - 12} more" : "") cover any name there, so some names may not show up.</p> }
+@if (Report.Unchecked > 0) { <p class="dns__absent">@Report.Unchecked more names were found but not checked.</p> }
+</div>
+@code { [Parameter, EditorRequired] public SubdomainReport Report { get; set; } = null!; }

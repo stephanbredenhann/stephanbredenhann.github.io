@@ -1,6 +1,9 @@
 <p>&copy; @DateTimeOffset.UtcNow.Year @SiteOptions.Author</p>
 <nav aria-label="Footer">
-    <a href="/blog/feed.xml">RSS</a>
+    @if (HasPosts) { <a href="/blog/feed.xml">RSS</a> }
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/stephanbredenhann/stephanbredenhann.github.io">Source</a>
 </nav>
+@code {
+    [Parameter] public bool HasPosts { get; set; }
+}

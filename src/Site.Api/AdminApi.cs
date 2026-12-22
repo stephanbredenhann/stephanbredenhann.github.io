@@ -63,6 +63,22 @@ public static partial class AdminApi
 
         MapPosts(api);
         MapRedirects(api);
+
+        api.MapGet("/access", async (IDbContextFactory<AppDb> dbs, SiteOptions site) =>
+        {
+            await using var db = await dbs.CreateDbContextAsync();
+            var list = await db.AccessRequests.AsNoTracking().OrderByDescending(r => r.Ts).Take(500).ToListAsync();
+            return new
+            {
+                mail = site.ResendKey.Length > 0,
+                requests = list.Select(r => new { r.Id, r.Ts, project = Access.Find(r.Project)?.Name ?? r.Project, r.Email, github = r.GitHub, r.Why, r.MailedAt, settings = (Access.Find(r.Project)?.Private ?? []).Select(Access.Settings) }),
+            };
+        });
+        api.MapDelete("/access/{id:int}", async (int id, IDbContextFactory<AppDb> dbs) =>
+        {
+            await using var db = await dbs.CreateDbContextAsync();
+            return new { deleted = await db.AccessRequests.Where(r => r.Id == id).ExecuteDeleteAsync() };
+        });
     }
 
     static IResult? BadRange(DateTimeOffset from, DateTimeOffset to) => from < to && to - from < TimeSpan.FromDays(3 * 366) ? null : Refuse(400, "Bad range");

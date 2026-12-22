@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { makeShape, readFace, type Shape } from './shapes';
+import { makeShape, readElephant, readFace, type Shape } from './shapes';
 
-const file = readFileSync(new URL('./face.bin', import.meta.url));
-const face = readFace(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+const read = (name: string) => { const file = readFileSync(new URL(name, import.meta.url)); return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer; };
+const face = readFace(read('./face.bin'));
 const n = face.place.length / 4;
 
-test.each<Shape>(['face', 'road', 'radar', 'voice', 'board', 'week', 'cutout', 'code', 'away'])('%s uses every character and stays in view', (name) => {
-    const { place, normal, step } = makeShape(name, face);
+test.each<Shape>(['face', 'road', 'radar', 'voice', 'board', 'week', 'cutout', 'code', 'elephant', 'race', 'month', 'signs', 'away'])('%s uses every character and stays in view', (name) => {
+    const { place, normal, step } = name === 'elephant' ? readElephant(read('./elephant.bin'), n) : makeShape(name, face);
     expect(place.length).toBe(n * 4);
     expect(normal.length).toBe(n * 4);
     expect(step).toBeGreaterThan(0);

@@ -1,10 +1,13 @@
 // What the characters can become. Every shape uses the same number of them, laid out in rows like text, so one can flow
 // into the next. Units: the portrait is one high.
 
+type V = [number, number, number];
+
 export interface Cloud {
     /** x, y, z and tone (0 to 1) per character. */
     place: Float32Array;
-    /** Surface direction, then how present the character is. A direction of zero means: lit already, seen from all sides. */
+    /** Surface direction, then how present the character is. A direction of zero means: lit already, seen from all sides.
+     *  Presence above 1 marks a loose part, and how loose it is. */
     normal: Float32Array;
     /** Distance between two rows. */
     step: number;
@@ -13,12 +16,13 @@ export interface Cloud {
     fit: number; shift: [number, number];
     /** A photo: on white paper its light parts stay empty. Everything else is simply drawn in ink. */
     photo?: boolean;
-    /** Movement of its own: the radar's sweep, or a voice. */
-    sweep?: number; wave?: number;
+    /** Movement of its own: the radar's sweep, a voice, runners on a ridge, or loose parts that swing this far. */
+    sweep?: number; wave?: number; run?: number; sway?: V;
 }
-export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'away';
+export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'away';
+/** The elephant is read from a file, the others are worked out. */
+export type Drawn = Exclude<Shape, 'elephant'>;
 
-type V = [number, number, number];
 const NARROW = 2 / 3; // a character is narrower than its line is high
 
 export function dice(seed: number) {
@@ -28,6 +32,8 @@ export function dice(seed: number) {
 /** Collects characters on the surfaces of boxes and plates. */
 class Pen {
     points: number[] = [];
+    /** How loose the next characters are, 0 to 1. */
+    loose: (p: V) => number = () => 0;
     constructor(readonly step: number, readonly pitch: number, readonly yaw: number) {}
     /** The direction after turning the shape the way it is shown. */
     turned([x, y, z]: V): V {
@@ -35,7 +41,7 @@ class Pen {
         const z1 = z * cy - x * sy;
         return [x * cy + z * sy, y * cx - z1 * sx, y * sx + z1 * cx];
     }
-    dot(p: V, tone: number, n: V = [0, 0, 0]) { this.points.push(...p, tone, ...n, 1); }
+    dot(p: V, tone: number, n: V = [0, 0, 0]) { this.points.push(...p, tone, ...n, 1 + this.loose(p)); }
     /** Rows along `across`, stacked along `down`, centred on `at`. */
     plate(at: V, across: V, wide: number, down: V, high: number, n: V, tone: number) {
         // Sides that never come into view would only waste characters.
@@ -59,7 +65,7 @@ class Pen {
 }
 
 /** Draws with the size of character that uses just about all of them. */
-function shape(n: number, look: { pitch: number; yaw: number; sweep?: number; wave?: number }, draw: (pen: Pen, random: () => number) => void): Cloud {
+function shape(n: number, look: Pick<Cloud, 'pitch' | 'yaw' | 'sweep' | 'wave' | 'run' | 'sway'>, draw: (pen: Pen, random: () => number) => void): Cloud {
     let step = .025, pen = new Pen(step, look.pitch, look.yaw);
     for (let i = 0; i < 9; i++) {
         pen = new Pen(step, look.pitch, look.yaw);
@@ -81,7 +87,7 @@ function shape(n: number, look: { pitch: number; yaw: number; sweep?: number; wa
         const spare = Math.floor(k * count / n), first = k === 0 || spare !== Math.floor((k - 1) * count / n), from = order[spare].i * 8;
         place.set(pen.points.slice(from, from + 4), k * 4);
         normal.set(pen.points.slice(from + 4, from + 7), k * 4);
-        normal[k * 4 + 3] = first ? 1 : 0;
+        normal[k * 4 + 3] = first ? pen.points[from + 7] : 0;
     }
     // As large as the space beside the text allows, seen from where the camera stands.
     let [left, right, low, high] = [9, -9, 9, -9];
@@ -201,7 +207,7 @@ function cutout(face: Cloud): Cloud {
     }
     for (const [x, y] of spots) { place.set([x, y, -.3, .42], k * 4); normal[k++ * 4 + 3] = 1; }
     for (; k < n; k++) place.set(place.subarray(0, 4), k * 4);
-    return { place, normal, step: step2 * .92, pitch: .06, yaw: .34, fit: .8, shift: [-.02, 0], photo: true };
+    return { place, normal, step: step2 * .92, pitch: -.02, yaw: -.24, fit: .8, shift: [-.02, 0], photo: true };
 }
 
 /** Gone: everything drifts outwards and fades. */
@@ -226,15 +232,111 @@ export function readFace(bytes: ArrayBuffer): Cloud {
         place.push(((col + .5) / cols - .5) * cols * dx / 100 / high, .5 - (row + .5) / rows, (cells[size + i] / 255 - .62) * deep / high, (cells[i] - 1) / 254);
         normal.push(0, 0, 0, Math.min(1, .35 + fade));
     }
-    return { place: new Float32Array(place), normal: new Float32Array(normal), step: 1 / rows, pitch: .1, yaw: 0, fit: 1.06, shift: [0, 0], photo: true };
+    return { place: new Float32Array(place), normal: new Float32Array(normal), step: 1 / rows, pitch: -.02, yaw: -.21, fit: 1.06, shift: [0, 0], photo: true };
 }
 
-export function makeShape(name: Shape, face: Cloud): Cloud {
+/** An elephant from a photo, in the same kind of grid. It gets as many characters as the portrait has. */
+export function readElephant(bytes: ArrayBuffer, n: number): Cloud {
+    const [cols, rows, dx, dy, deep] = new Uint16Array(bytes, 0, 5);
+    const cells = new Uint8Array(bytes, 10), size = cols * rows, high = rows * dy / 100;
+    const place = new Float32Array(n * 4), normal = new Float32Array(n * 4);
+    let k = 0;
+    for (let i = 0; i < size && k < n; i++) {
+        if (!cells[i]) continue;
+        const u = (i % cols + .5) / cols, v = (Math.floor(i / cols) + .5) / rows;
+        place.set([(u - .5) * cols * dx / 100 / high, .5 - v, (cells[size + i] / 255 - .5) * deep / high, (cells[i] - 1) / 254], k * 4);
+        normal[k++ * 4 + 3] = 1;
+    }
+    // Characters left over share a place with others and stay unseen.
+    for (; k < n; k++) place.set(place.subarray(0, 4), k * 4);
+    return { place, normal, step: 1 / rows, pitch: .02, yaw: .12, fit: .86, shift: [0, 0], photo: true };
+}
+
+/** Three days as three ridges, each a day's climb, with people on every one of them. */
+const race = (n: number) => shape(n, { pitch: .34, yaw: -.46, run: 1 }, (pen) => {
+    const days: [z: number, peaks: [at: number, high: number, wide: number][]][] = [
+        [.3, [[-.24, .13, .13], [.13, .2, .12], [.36, .1, .09]]],
+        [0, [[-.32, .2, .1], [-.04, .33, .13], [.3, .19, .12]]],
+        [-.3, [[-.2, .36, .14], [.16, .55, .13], [.38, .25, .09]]],
+    ];
+    const T = .075, s = pen.step;
+    for (const [z, peaks] of days) {
+        const high = (x: number) => .05 + peaks.reduce((h, [at, top, wide]) => Math.max(h, top * Math.max(0, 1 - Math.abs(x - at) / wide / 1.7) ** 1.15), 0) + .008 * Math.sin(x * 61 + z * 20) + .006 * Math.sin(x * 113);
+        for (let x = -.46; x < .46; x += s * NARROW) {
+            const h = high(x), slope = (high(x + .004) - high(x - .004)) / .008, l = Math.hypot(1, slope);
+            pen.loose = () => 0;
+            // The face is darker lower down, so each day stands out against the next.
+            for (let y = h - s * .6; y > 0; y -= s) pen.dot([x, y - .3, z + T / 2], .2 + .5 * (y / h) ** 2, [0, 0, 1]);
+            // The road along the top.
+            pen.loose = () => 1;
+            const across = Math.max(2, Math.round(T / s)), along = Math.max(1, Math.round(l * .75));
+            for (let c = 0; c <= across; c++) for (let k = 0; k < along; k++) { const at = x + k / along * s * NARROW; pen.dot([at, high(at) - .3, z + (c / across - .5) * T], .62, [0, 0, 0]); }
+        }
+        pen.loose = () => 0;
+        pen.plate([.46, high(.46) / 2 - .3, z], [0, 0, 1], T, [0, 1, 0], high(.46), [1, 0, 0], .5);
+        pen.plate([-.46, high(-.46) / 2 - .3, z], [0, 0, 1], T, [0, 1, 0], high(-.46), [-1, 0, 0], .8);
+    }
+});
+
+/** A desk calendar: rings, a month of days, and activities standing out from it. One corner is about to turn. */
+const month = (n: number) => shape(n, { pitch: .12, yaw: -.52, sway: [0, .012, .05] }, (pen) => {
+    const W = .78, H = .74, D = .07, C = W / 7.6, R = .098, top = .16;
+    const corner = (x: number, y: number) => Math.max(0, Math.min(1, ((x + y * -1) - (W / 2 + H / 2 - .26)) / .26));
+    // The sheet in front, with its corner lifted, and the block of months behind it.
+    const bend = (at: V): V => { const c = corner(at[0], at[1]); return [at[0] - c * c * .05, at[1] + c * c * .05, at[2] + c * c * .13]; };
+    pen.loose = ([x, y]) => corner(x, y) ** 2;
+    const s = pen.step, busy: Record<string, number> = { '0,3': .1, '1,1': .06, '1,4': .14, '1,5': .14, '2,2': .1, '2,6': .06, '3,0': .12, '3,3': .07, '3,4': .07, '4,2': .1 };
+    for (let y = H / 2 - s / 2; y > -H / 2; y -= s) for (let x = -W / 2; x < W / 2; x += s * NARROW) {
+        const head = y > top + .06, gx = (x + 3.5 * C) / C, gy = (top - y) / R, cx = gx - Math.floor(gx), cy = gy - Math.floor(gy);
+        const inside = gx > 0 && gx < 7 && gy > 0 && gy < 5 && !(gy >= 4 && gx >= 5);
+        const day = inside && cx > .1 && cx < .9 && cy > .12 && cy < .88;
+        const hole = Math.abs(Math.abs(x) - .2) < .022 && Math.abs(y - H / 2 + .05) < .022;
+        if (hole || (day && busy[`${Math.floor(gy)},${Math.floor(gx)}`])) continue;
+        const c = corner(x, y);
+        pen.points.push(...bend([x, y, D / 2 + .012]), c > 0 ? .45 + .55 * c : head ? 1 : day ? .5 : .1, 0, 0, 0, 1 + pen.loose([x, y, 0]));
+        if (c > 0 && c < .02) pen.dot([x, y, D / 2], .2);
+    }
+    pen.loose = () => 0;
+    pen.box([0, 0, 0], [W, H, D], .14, 0, '', .7);
+    for (const [at, high] of Object.entries(busy)) {
+        const [row, col] = at.split(',').map(Number);
+        pen.box([(col - 3) * C, top - (row + .5) * R, D / 2 + high / 2], [C * .8, R * .76, high], 1, 0, '', .75);
+    }
+    for (const side of [-1, 1]) for (const off of [-.016, 0, .016]) for (let a = 0; a < 6.283; a += s * NARROW / .075) pen.dot([side * .2 + off, H / 2 + .012 + Math.sin(a) * .075, D / 2 - .01 + Math.cos(a) * .075], 1);
+});
+
+/** A signpost: names that point somewhere. */
+const signs = (n: number) => shape(n, { pitch: .06, yaw: -.3 }, (pen) => {
+    const post = .026;
+    for (let y = .47; y > -.47; y -= pen.step) for (let a = 0; a < 6.283; a += pen.step * NARROW / post) pen.dot([Math.cos(a) * post, y, Math.sin(a) * post], .8, [Math.cos(a), 0, Math.sin(a)]);
+    for (const [y, turn, long, tip] of [[.36, .35, .44, 1], [.2, -.5, .4, -1], [.04, .75, .36, 1], [-.12, -.15, .46, -1]]) {
+        const c = Math.cos(turn), s = Math.sin(turn), H = .115, D = .04, at = (u: number, v: number, out: number): V => { const w = out + .05; return [u * c + w * s, y + v, -u * s + w * c]; };
+        const from = -.1 * tip, end = from + long * tip, point = end - .07 * tip;
+        for (const face of [1, -1]) {
+            const n: V = [s * face, 0, c * face];
+            if (pen.turned(n)[2] < -.3) continue;
+            for (let v = H / 2 - pen.step / 2; v > -H / 2; v -= pen.step) for (let u = Math.min(from, end); u < Math.max(from, end); u += pen.step * NARROW) {
+                const beyond = (u - point) * tip;
+                if (beyond > .07 * (1 - Math.abs(v) / (H / 2))) continue;
+                // A line of writing on every board.
+                const word = Math.abs(v) < .017 && (u - from) * tip > .05 && beyond < -.03 && Math.sin(u * 47 + y * 60) > -.75;
+                pen.dot(at(u, v, D / 2 * face), word ? .04 : 1, n);
+            }
+        }
+        const flat = (point - from) * tip;
+        for (const up of [1, -1]) pen.plate(at((from + point) / 2, H / 2 * up, 0), [c, 0, -s], flat, [s, 0, c], D, [0, up, 0], .8);
+        pen.plate(at(from, 0, 0), [s, 0, c], D, [0, 1, 0], H, [-c * tip, 0, s * tip], .8);
+        const lean = Math.hypot(.07, H / 2), nx = H / 2 / lean, ny = .07 / lean;
+        for (const up of [1, -1]) pen.plate(at((point + end) / 2, H / 4 * up, 0), [.07 / lean * c * tip, -H / 2 / lean * up, -.07 / lean * s * tip], lean, [s, 0, c], D, [nx * c * tip, ny * up, -nx * s * tip], .8);
+    }
+});
+
+export function makeShape(name: Drawn, face: Cloud): Cloud {
     const n = face.place.length / 4;
     switch (name) {
         case 'face': return face;
         case 'cutout': return cutout(face);
         case 'away': return away(face);
-        default: return { road, radar, voice, board, week, code }[name](n);
+        default: return { road, radar, voice, board, week, code, race, month, signs }[name](n);
     }
 }

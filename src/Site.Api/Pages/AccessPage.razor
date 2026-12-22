@@ -1,0 +1,18 @@
+@* What the form leads to without JavaScript. *@
+<Shell Meta="_meta" HasPosts="HasPosts">
+<header class="title"><h1>@(Result.Ok ? "Request sent" : "Request access")</h1><p>@Project.Name</p></header>
+<div data-section="access">
+    @if (Result.Ok) { <p>@Result.Message</p> }
+    else { <AccessForm Project="Project" Problem="@Result.Message" Email="@Email" GitHub="@GitHub" Why="@Why" /> }
+    <p class="links ask__back"><a href="/#@Project.Id">Back to the project</a></p>
+</div>
+</Shell>
+@code {
+    [Parameter] public bool HasPosts { get; set; }
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter, EditorRequired] public Access.Result Result { get; set; } = null!;
+    [Parameter] public string Email { get; set; } = "";
+    [Parameter] public string GitHub { get; set; } = "";
+    [Parameter] public string Why { get; set; } = "";
+    static readonly Meta _meta = new($"Request access, {SiteOptions.Author}", "Ask to see the source of a private project.", "/access") { Index = false };
+}

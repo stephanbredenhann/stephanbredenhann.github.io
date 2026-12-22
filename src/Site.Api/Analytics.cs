@@ -151,6 +151,7 @@ public sealed partial class Analytics(NpgsqlDataSource source, Sql sql, Live liv
     {
         await sql.Run("delete from hits where ts < $1", now.AddDays(-site.HitsRetentionDays));
         await sql.Run("delete from logins where expires_at < $1", now);
+        await sql.Run("delete from access_requests where ts < $1", now.AddYears(-1));
         await sql.Run("delete from salts where day < $1", DateOnly.FromDateTime(now.UtcDateTime).AddDays(-1));
     }
 
@@ -222,14 +223,18 @@ public sealed class HitLog(Sql sql, SiteOptions site, ILogger<HitLog> log) : Bac
     }
 }
 
-public sealed class Housekeeper(Analytics analytics, ILogger<Housekeeper> log) : BackgroundService
+public sealed class Housekeeper(Analytics analytics, Access access, ILogger<Housekeeper> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
+        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
         do
         {
-            try { await analytics.Housekeeping(DateTimeOffset.UtcNow); }
+            try
+            {
+                await analytics.Housekeeping(DateTimeOffset.UtcNow);
+                await access.Retry(DateTimeOffset.UtcNow);
+            }
             catch (Exception e) { log.LogError(e, "Housekeeping failed"); }
         }
         while (await timer.WaitForNextTickAsync(stop).AsTask().ContinueWith(t => t.IsCompletedSuccessfully && t.Result));

@@ -1,0 +1,103 @@
+@inject Head Heads
+<Shell Meta="_meta" HasPosts="HasPosts">
+<header class="title title--tool">
+    <h1>DNS Lookup</h1>
+    @if (Typed is null) { <p>Everything a domain will tell you.</p> }
+</header>
+<form class="find" action="/dns/" role="search" data-find>
+    <label class="sr" for="name">Domain or address</label>
+    <input id="name" name="name" value="@(Report?.Shown ?? Typed)" placeholder="example.com" required maxlength="2000" inputmode="url" enterkeyhint="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus="@(Typed is null)">
+    <button class="button" data-wait="Looking…">Look up</button>
+</form>
+@if (Report is null)
+{
+    @if (Typed is not null) { <p class="find__problem" role="alert">That is not a domain. Try something like example.com, or paste the address of any page.</p> }
+    <p class="links find__try"><span class="muted">For example</span> @foreach (var s in _samples) { <a href="/dns/?name=@s">@s</a> }</p>
+}
+else if (Report.Outcome != DnsOutcome.Found)
+{
+    <div class="dns__none" data-section="dns-none">
+        @if (Report.Outcome == DnsOutcome.NoSuchName) { <h2>@Report.Shown does not exist</h2><p>@(Report.Groups.Count == 0 && Report.Zone is null && System.Net.IPAddress.TryParse(Report.Name, out _) ? "This address has no name attached to it." : "Nobody has registered it, or it was never set up. Check the spelling.")</p> }
+        else { <h2>No answer for @Report.Shown</h2><p>Its nameservers are down, or their signatures (DNSSEC) are wrong, so nobody can trust what they say. Browsers fail on this domain too.</p><p class="links"><a class="button" href="@Again">Try again</a></p> }
+    </div>
+}
+else
+{
+    <p class="dns__sum">@Report.Count @(Report.Count == 1 ? "record" : "records") in @(Report.Ms < 1000 ? $"{Report.Ms} ms" : $"{Report.Ms / 1000.0:0.0} s"). @(Report.Unanswered > 0 ? $"{Report.Unanswered} of {Report.Asked} questions got no answer, so this may not be everything." : "")</p>
+    @if (Report.Warnings.Count > 0)
+    {
+        <section class="dns__warn" data-section="dns-warnings" aria-labelledby="look-h">
+            <h2 id="look-h">Worth a look</h2>
+            <ul>@foreach (var w in Report.Warnings) { <li>@w</li> }</ul>
+        </section>
+    }
+    <div class="dns">
+        <nav class="dns__nav" aria-label="Kinds of records">
+            @foreach (var g in Report.Groups) { <a href="#@g.Id">@g.Title <span class="muted">@g.Entries.Count</span></a> }
+            @if (_zone is not null) { <a href="#subdomains">Subdomains <span class="muted" data-names-count></span></a> }
+        </nav>
+        <div>
+            @foreach (var g in Report.Groups)
+            {
+                <section id="@g.Id" class="dns__group" aria-labelledby="@($"{g.Id}-h")">
+                    <h2 id="@($"{g.Id}-h")">@g.Title</h2>
+                    <p class="muted">@g.About</p>
+                    <ul>
+                        @foreach (var e in g.Entries)
+                        {
+                            <li class="dns__entry">
+                                <p class="dns__type"><b>@e.Type</b> <span class="muted" title="How long others may remember this">@Dns.Span(e.Ttl)</span></p>
+                                <div>
+                                    @if (e.Name != Report.Name) { <p class="dns__name">@e.Name</p> }
+                                    @if (e.Value.Length > 180) { <details class="dns__long"><summary>@e.Value[..120]&hellip;</summary><p class="dns__value">@e.Value</p></details> }
+                                    else { <p class="dns__value">@e.Value</p> }
+                                    @if (e.Note is not null) { <p class="dns__note">@e.Note</p> }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+            @if (_zone is not null)
+            {
+                <section id="subdomains" class="dns__group" aria-labelledby="subdomains-h">
+                    <h2 id="subdomains-h">Subdomains</h2>
+                    <p class="muted">DNS keeps no public list. These come from published certificates, and still lead somewhere.</p>
+                    <div class="dns__subs" data-subdomains="/api/subdomains?name=@Uri.EscapeDataString(_zone)" aria-busy="true" aria-live="polite"><p>Searching the certificate logs. This can take half a minute&hellip;</p></div>
+                </section>
+            }
+            @if (Report.Signatures.Count > 0)
+            {
+                <details class="dns__more" data-section="dns-signatures"><summary>@Report.Signatures.Count signatures (RRSIG)</summary>
+                    <ul>@foreach (var e in Report.Signatures) { <li><p class="dns__value">@e.Name. @e.Value</p></li> }</ul>
+                </details>
+            }
+            @if (Report.Absent.Length > 0) { <p class="dns__absent"><span class="muted">Not found:</span> @string.Join(", ", Report.Absent)</p> }
+            <p class="links dns__do">
+                <button type="button" class="button" data-copy="#zone" hidden>Copy all records</button>
+                <button type="button" class="text" data-copy-link hidden>Copy link</button>
+                <a href="@Again">Look again</a>
+            </p>
+            <pre id="zone" hidden>@Report.Text</pre>
+            <p class="muted dns__from">Asked at @Dates.Clock(Report.At) through the public resolvers 1.1.1.1 and 8.8.8.8. The time next to each type is how long others may still remember an old answer.</p>
+        </div>
+    </div>
+}
+</Shell>
+@code {
+    [Parameter] public bool HasPosts { get; set; }
+    [Parameter] public string? Typed { get; set; }
+    [Parameter] public DnsReport? Report { get; set; }
+    static readonly string[] _samples = ["wikipedia.org", "up.ac.za", "github.com"];
+    Meta _meta = null!;
+    /// <summary>A bare ending like "com" has millions.</summary>
+    string? _zone => Report?.Zone is { } z && z.Contains('.') ? z : null;
+    string Again => $"/dns/?name={Uri.EscapeDataString(Report!.Name)}";
+
+    protected override void OnParametersSet()
+    {
+        _meta = Heads.About(Content.Apps.First(t => t.Slug == "dns"));
+        // Results are for people. A search engine only needs the tool.
+        if (Typed is not null) _meta = _meta with { Index = false, Title = Report is null ? _meta.Title : $"DNS records of {Report.Shown}" };
+    }
+}

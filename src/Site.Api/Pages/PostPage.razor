@@ -21,7 +21,7 @@
             <div class="prose" data-section="article">@((MarkupString)_text.Html)</div>
             <footer class="post-end" data-read-seconds="@(_text.Minutes * 60)">
                 @if (Post.Tags.Length > 0) { <p class="tags">@foreach (var t in Post.Tags) { <a class="tag" href="/blog/tag/@Posts.Slugify(t)">@t</a> }</p> }
-                @if (Options.Email.Length > 0) { <p>Spotted a mistake or want to argue? <a href="@($"mailto:{Options.Email}?subject={Uri.EscapeDataString(_title)}")">Email me</a>.</p> }
+                <p>Spotted a mistake or want to argue? <a href="@($"mailto:{SiteOptions.Email}?subject={Uri.EscapeDataString(_title)}")">Email me</a>.</p>
             </footer>
         </div>
     </div>

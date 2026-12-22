@@ -37,6 +37,17 @@ public class Redirect
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+public class AccessRequest
+{
+    public int Id { get; set; }
+    public DateTimeOffset Ts { get; set; }
+    public string Project { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string GitHub { get; set; } = "";
+    public string Why { get; set; } = "";
+    public DateTimeOffset? MailedAt { get; set; }
+}
+
 public class Login
 {
     /// <summary>SHA-256 of the cookie, so a leaked database does not open the door.</summary>
@@ -139,6 +150,7 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     public DbSet<Revision> Revisions => Set<Revision>();
     public DbSet<Redirect> Redirects => Set<Redirect>();
     public DbSet<Login> Logins => Set<Login>();
+    public DbSet<AccessRequest> AccessRequests => Set<AccessRequest>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -146,6 +158,7 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
         b.Entity<Revision>().HasIndex(r => new { r.PostId, r.Ts });
         b.Entity<Redirect>().HasKey(r => r.Path);
         b.Entity<Login>().HasKey(l => l.Token);
+        b.Entity<AccessRequest>(e => { e.HasIndex(r => r.Ts); e.Property(r => r.GitHub).HasColumnName("github"); });
         b.Entity<Salt>(e => { e.ToTable("salts"); e.HasKey(s => s.Day); });
         b.Entity<Session>(e => { e.ToTable("sessions"); e.HasIndex(s => s.Started); e.HasIndex(s => new { s.Visitor, s.Last }); });
         b.Entity<PageView>(e => { e.ToTable("views"); e.HasIndex(v => new { v.SessionId, v.Ts }); e.HasIndex(v => new { v.Path, v.Ts }); });

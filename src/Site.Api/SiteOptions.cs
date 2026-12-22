@@ -5,15 +5,18 @@ namespace Site;
 public sealed record SiteOptions
 {
     public const string Author = "Stephan Bredenhann";
+    public const string Email = "s.bredenhann456@gmail.com";
+    public const string AcademicEmail = "u23667436@tuks.co.za";
 
     public required Uri Uri { get; init; }
     public string AdminPassword { get; init; } = "";
     public string TotpSecret { get; init; } = "";
     public required string Uploads { get; init; }
     public int HitsRetentionDays { get; init; } = 90;
-    /// <summary>Shown on the contact section and under posts. Left out of the page when empty, and kept out of the repo.</summary>
-    public string Email { get; init; } = "";
-    public string SecondEmail { get; init; } = "";
+    /// <summary>For mailing access requests. Without a key they only show up in the admin.</summary>
+    public string ResendKey { get; init; } = "";
+    public string ResendFrom { get; init; } = "";
+    public string ResendUrl { get; init; } = "";
     /// <summary>Sample posts and invented visitors.</summary>
     public bool Demo { get; init; }
 
@@ -29,11 +32,13 @@ public sealed record SiteOptions
             TotpSecret = c["ADMIN_TOTP_SECRET"] ?? "",
             Uploads = Path.GetFullPath(c["Uploads:Root"] ?? "uploads", env.ContentRootPath),
             HitsRetentionDays = c.GetValue("HITS_RETENTION_DAYS", 90),
-            Email = c["CONTACT_EMAIL"] ?? "",
-            SecondEmail = c["CONTACT_EMAIL_2"] ?? "",
+            ResendKey = c["RESEND_API_KEY"] ?? "",
+            ResendFrom = c["RESEND_FROM"] ?? "",
+            ResendUrl = c["RESEND_URL"] ?? "https://api.resend.com/emails",
             Demo = c.GetValue("Demo", false),
         };
         if (options.AdminPassword.Length is > 0 and < 12) throw new InvalidOperationException("ADMIN_PASSWORD must be at least 12 characters.");
+        if (options.ResendKey.Length > 0 && options.ResendFrom.Length == 0) throw new InvalidOperationException("RESEND_API_KEY is set, so RESEND_FROM is needed too: a sender on the domain verified at Resend.");
         return options;
     }
 }

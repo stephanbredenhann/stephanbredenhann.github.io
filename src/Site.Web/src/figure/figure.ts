@@ -1,8 +1,10 @@
 // The one object on the homepage: a few thousand characters hanging in space. They arrive as a flat page of text, rise
 // into a portrait, and become something else for every project you scroll to.
-import { CanvasTexture, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three';
+import { CanvasTexture, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three';
+import elephantUrl from './elephant.bin?url';
 import faceUrl from './face.bin?url';
-import { dice, makeShape, readFace, type Cloud, type Shape } from './shapes';
+import type { Order } from './worker';
+import { dice, makeShape, readElephant, readFace, type Cloud, type Drawn, type Shape } from './shapes';
 
 /** Characters found in code. They are put in order of how much ink they hold once the font is known. */
 const CHARACTERS = '.,:;-=+*/<>(){}[]!?%&#$@01aesm';
@@ -13,8 +15,9 @@ const MORPH_SECONDS = 1.7;
 const vertex = /* glsl */ `
 attribute vec4 placeA, placeB, normalA, normalB; // position + tone, direction + presence
 attribute vec2 trait; // random, row from top 0..1
-uniform float uSolid, uTime, uMix, uRise, uPrint, uInvert, uSize, uGlyphs, uSweep, uWave;
+uniform float uSolid, uTime, uMix, uRise, uPrint, uInvert, uSize, uGlyphs, uSweep, uWave, uRun;
 uniform vec2 uPointer;
+uniform vec3 uSway;
 varying vec2 vUv;
 varying float vGlyph, vInk;
 
@@ -35,10 +38,18 @@ void main() {
     float beam = mix(1., .55 + 1.9 * exp(-(1. - turn) * 7.), uSweep * step(abs(place.y), .004));
     place.y *= 1. + uWave * step(place.x, .02) * .38 * sin(uTime * 3.2 + floor((place.x + .464) / .048) * 2.1);
 
-    float light = mix(1., .92, away);
+    // Loose parts swing, the far end a moment after the near end.
+    float loose = max(0., mix(normalA.w, normalB.w, mine) - 1.);
+    place += uSway * loose * sin(uTime * 1.35 - loose * .9);
+    // One runner per ridge, each at a pace of their own.
+    float ridge = floor((place.z + .45) / .3), at_x = fract(uTime * (.085 - ridge * .017) + ridge * .31) * 1.1 - .55;
+    float runner = uRun * step(.5, loose) * exp(-pow((place.x - at_x) / .022, 2.)) * (1. - away);
+    place.y += runner * .045;
+
+    float light = mix(1., .92, away) + runner;
     float toneA = placeA.w * lit(normalA), toneB = placeB.w * lit(normalB);
     float tone = clamp(mix(toneA, toneB, mine) * light * beam, 0., 1.);
-    float there = max(0., mix(normalA.w, normalB.w, mine));
+    float there = clamp(mix(normalA.w, normalB.w, mine), 0., 1.);
     // A side that faces away is not dark, it is not there.
     float faces = mix(step(.0001, toneA), step(.0001, toneB), mine);
     tone = mix(tone, pow(1. - tone, .8), uInvert);
@@ -113,10 +124,11 @@ const smooth = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * 
 export async function startFigure(canvas: HTMLCanvasElement) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false });
-    const face = readFace(await (await fetch(faceUrl)).arrayBuffer());
+    const [faceFile, elephantFile] = await Promise.all([faceUrl, elephantUrl].map(async (url) => (await fetch(url)).arrayBuffer()));
+    const face = readFace(faceFile);
     const n = face.place.length / 4;
-    const made = new Map<Shape, Cloud>();
-    const cloud = (name: Shape) => made.get(name) ?? made.set(name, makeShape(name, face)).get(name)!;
+    const made = new Map<Shape, Cloud>([['elephant', readElephant(elephantFile, n)]]);
+    const cloud = (name: Shape) => made.get(name) ?? made.set(name, makeShape(name as Drawn, face)).get(name)!;
 
     // ---- which part of the page is being read
     const parts = [...document.querySelectorAll<HTMLElement>('[data-shape]')].map((el) => ({ el, shape: el.dataset.shape as Shape }));
@@ -143,7 +155,7 @@ export async function startFigure(canvas: HTMLCanvasElement) {
     geometry.instanceCount = n;
     const uniforms = {
         uTime: { value: 0 }, uMix: { value: 1 }, uRise: { value: 0 }, uPrint: { value: 0 }, uInvert: { value: 0 }, uSize: { value: first.step * 1.3 }, uGlyphs: { value: count },
-        uSweep: { value: first.sweep ?? 0 }, uWave: { value: first.wave ?? 0 }, uPointer: { value: new Vector2(9, 9) }, uAtlas: { value: texture }, uColour: { value: [1, 1, 1] },
+        uSweep: { value: first.sweep ?? 0 }, uWave: { value: first.wave ?? 0 }, uRun: { value: first.run ?? 0 }, uSway: { value: new Vector3(...(first.sway ?? [0, 0, 0])) }, uPointer: { value: new Vector2(9, 9) }, uAtlas: { value: texture }, uColour: { value: [1, 1, 1] },
     };
     const body = new Group(), scene = new Scene();
     const layer = (solid: boolean) => {
@@ -190,8 +202,8 @@ export async function startFigure(canvas: HTMLCanvasElement) {
         stage.upright = w <= seen;
         const box = document.querySelector<HTMLElement>('.scene')!, css = getComputedStyle(box);
         const left = parseFloat(css.paddingLeft), wide = w - left - parseFloat(css.paddingRight);
-        const cx = stage.upright ? w / 2 : left + wide * .73, cy = stage.upright ? seen * .3 : seen / 2;
-        const room = stage.upright ? { w: w - 40, h: seen * .52 } : { w: wide * .54 + Math.min(left, 80), h: seen };
+        const cx = stage.upright ? w / 2 : left + wide * .73, short = seen < 700, cy = stage.upright ? seen * (short ? .235 : .26) : seen / 2;
+        const room = stage.upright ? { w: w - 40, h: seen * (short ? .39 : .47) } : { w: wide * .54 + Math.min(left, 80), h: seen };
         stage.fit = Math.min(room.h, room.w / .84);
         camera.aspect = w / h;
         // Moves the picture, not the camera, so the figure is never seen from the side.
@@ -222,7 +234,8 @@ export async function startFigure(canvas: HTMLCanvasElement) {
         const h = document.documentElement.clientHeight;
         for (const el of lines) {
             const { top } = el.getBoundingClientRect();
-            el.style.opacity = String(smooth(stage.upright ? (top / h - .3) / .16 : (top - 26) / 26));
+            // A form being filled in stays readable.
+            el.style.opacity = el.querySelector('.ask-for[open]') ? '1' : String(smooth(stage.upright ? (top / h - .26) / .16 : (top - 26) / 26));
         }
         drawn = false;
     }
@@ -232,13 +245,17 @@ export async function startFigure(canvas: HTMLCanvasElement) {
     addEventListener('pointermove', (e) => {
         touch.set((e.clientX / aimed.w * 2 - 1) * camera.aspect, 1 - e.clientY / aimed.h * 2);
         const near = (v: number) => Math.max(-1, Math.min(1, v));
-        aimed.x = near((e.clientX - aimed.cx) / aimed.w * 1.5);
-        aimed.y = near((e.clientY - aimed.cy) / aimed.h * 2);
+        // A mouse is looked at. A finger that moves sideways turns the figure; up and down is for scrolling.
+        aimed.x = e.pointerType === 'mouse' ? near((e.clientX - aimed.cx) / aimed.w * 1.5) : near((e.clientX - held) / aimed.w * 2.4) * 1.6;
+        aimed.y = e.pointerType === 'mouse' ? near((e.clientY - aimed.cy) / aimed.h * 2) : 0;
     }, { passive: true });
+    let held = 0;
+    addEventListener('pointerdown', (e) => { held = e.clientX; }, { passive: true });
     const let_go = () => { touch.set(9, 9); aimed.x = aimed.y = 0; };
     document.documentElement.addEventListener('pointerleave', let_go);
     for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, (e) => { if (e.pointerType !== 'mouse') let_go(); });
 
+    const sway = new Vector3();
     let began = 0, last = 0;
     renderer.setAnimationLoop((ms) => {
         began ||= ms;
@@ -255,6 +272,8 @@ export async function startFigure(canvas: HTMLCanvasElement) {
         uniforms.uInvert.value = to(uniforms.uInvert.value, paper && target.photo ? 1 : 0, 4);
         uniforms.uSweep.value = to(uniforms.uSweep.value, target.sweep ?? 0, 3);
         uniforms.uWave.value = to(uniforms.uWave.value, target.wave ?? 0, 3);
+        uniforms.uRun.value = to(uniforms.uRun.value, target.run ?? 0, 3);
+        uniforms.uSway.value.lerp(sway.set(...(target.sway ?? [0, 0, 0])), still ? 1 : 1 - Math.exp(-dt * 3));
         pose.pitch = to(pose.pitch, target.pitch, 3);
         pose.yaw = to(pose.yaw, target.yaw, 3);
         pose.fit = to(pose.fit, target.fit, 3);
@@ -265,15 +284,17 @@ export async function startFigure(canvas: HTMLCanvasElement) {
         aimed.nowY = still ? 0 : to(aimed.nowY, aimed.y, 4);
         const pointer = uniforms.uPointer.value;
         pointer.lerp(touch, still || touch.x > 8 || pointer.x > 8 ? 1 : 1 - Math.exp(-dt * 9));
-        body.rotation.set(pose.pitch + aimed.nowY * .16, pose.yaw + aimed.nowX * .48 + (still ? 0 : Math.sin(t * .45) * .1 * uniforms.uRise.value), 0);
+        body.rotation.set(pose.pitch + aimed.nowY * .16, pose.yaw + aimed.nowX * (target.photo ? .3 : .48) + (still ? 0 : Math.sin(t * .45) * .1 * uniforms.uRise.value), 0);
         camera.position.z = aimed.h / 2 / Math.tan(FOV / 2 * Math.PI / 180) / (stage.fit * pose.fit);
         renderer.render(scene, camera);
         drawn = true;
     });
     scrolled();
-    // Work the other shapes out while nothing else is going on, so scrolling never waits for one.
-    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-    const rest = [...new Set(parts.map((p) => p.shape))];
-    const prepare = () => { const name = rest.shift(); if (name) { cloud(name); idle(prepare); } };
-    setTimeout(() => idle(prepare), 1500);
+    const names = [...new Set(parts.map((p) => p.shape))].filter((name): name is Drawn => !made.has(name)), worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data: [name, ready] }: MessageEvent<[Drawn, Cloud]>) => {
+        // Someone who got there first has it already.
+        if (!made.has(name)) made.set(name, ready);
+        if (name === names.at(-1)) worker.terminate();
+    };
+    worker.postMessage({ face, names } satisfies Order);
 }

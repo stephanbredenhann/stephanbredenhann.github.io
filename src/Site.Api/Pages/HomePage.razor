@@ -6,7 +6,7 @@
 <section id="landing" class="scene" data-shape="face" aria-labelledby="name">
     <div class="scene__text">
         <h1 id="name">Stephan Bredenhann</h1>
-        <p class="scene__lead">Third-year BIT in Information Science at the University of Pretoria</p>
+        <p class="scene__lead">Junior Software Engineer at <a href="https://cirrusbridge.com/">Cirrus Bridge</a>, with a BIT in Information Science from the University of Pretoria</p>
         <p class="links">
             <a class="button" href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV</a>
             <a href="https://github.com/stephanbredenhann" rel="me">GitHub</a>
@@ -17,7 +17,7 @@
 
 <div id="projects" class="scenes">
     <h2>Projects</h2>
-    @foreach (var p in Content.Work) { <ProjectCard Project="p" /> }
+    @foreach (var p in Content.Work) { <ProjectCard Project="p" Road="@(p.Shape == "road" ? Road : null)" /> }
 </div>
 <div id="tools" class="scenes">
     <h2>Tools</h2>
@@ -25,16 +25,6 @@
 </div>
 
 <div class="written" data-shape="away">
-    @if (Posts.Count > 0)
-    {
-        <section id="writing" class="part" aria-labelledby="writing-h">
-            <h2 id="writing-h">Blog</h2>
-            <div>
-                <ol class="entries">@foreach (var p in Posts.Take(3)) { <Entry Post="p" /> }</ol>
-                @if (Posts.Count > 3) { <p class="links"><a href="/blog">All posts</a></p> }
-            </div>
-        </section>
-    }
     <section id="experience" class="part" aria-labelledby="experience-h">
         <h2 id="experience-h">Experience</h2>
         <Chapters Items="Content.Experience" />
@@ -49,30 +39,38 @@
             @foreach (var (name, text) in Content.Skills) { <div><dt>@name</dt><dd>@text</dd></div> }
         </dl>
     </section>
-</div>
-
-<section id="contact" class="scene finale" data-shape="face" aria-labelledby="contact-h">
-    <address class="scene__text">
+    <section id="contact" class="part" aria-labelledby="contact-h">
         <h2 id="contact-h">Contact</h2>
-        @if (Options.Email.Length > 0) { <p class="finale__mail"><a href="@($"mailto:{Options.Email}")">@Options.Email</a></p> }
-        else { <p class="finale__mail"><a href="https://linkedin.com/in/stephan-bredenhann-a67803326">Message me on LinkedIn</a></p> }
-        <dl>
-            @if (Options.SecondEmail.Length > 0) { <div><dt>University email</dt><dd><a href="@($"mailto:{Options.SecondEmail}")">@Options.SecondEmail</a></dd></div> }
-            <div><dt>Phone</dt><dd><a href="tel:+27715660997">+27 71 566 0997</a></dd></div>
-            <div><dt>Address</dt><dd>1233 Burnett Street, Hatfield, Pretoria, South Africa</dd></div>
-        </dl>
-    </address>
-    <footer class="finale__foot"><SmallPrint /></footer>
-</section>
+        <address>
+            <dl class="reach">
+                <div><dt>Personal email</dt><dd><a href="@($"mailto:{SiteOptions.Email}")">@SiteOptions.Email</a></dd></div>
+                <div><dt>Academic email</dt><dd><a href="@($"mailto:{SiteOptions.AcademicEmail}")">@SiteOptions.AcademicEmail</a></dd></div>
+                <div><dt>Phone</dt><dd><a href="tel:+27715660997">+27 71 566 0997</a></dd></div>
+                <div><dt>Address</dt><dd>1233 Burnett Street, Hatfield, Pretoria, South Africa</dd></div>
+            </dl>
+        </address>
+    </section>
+    @if (Posts.Count > 0)
+    {
+        <section id="writing" class="part" aria-labelledby="writing-h">
+            <h2 id="writing-h">Blog</h2>
+            <div>
+                <ol class="entries">@foreach (var p in Posts.Take(3)) { <Entry Post="p" /> }</ol>
+                @if (Posts.Count > 3) { <p class="links"><a href="/blog">All posts</a></p> }
+            </div>
+        </section>
+    }
+</div>
 </Shell>
 @code {
     [Parameter, EditorRequired] public List<Post> Posts { get; set; } = [];
+    [Parameter, EditorRequired] public Road Road { get; set; } = null!;
     Meta _meta = null!;
 
     protected override void OnParametersSet()
     {
-        const string about = "Third-year BIT student (Information Science) at the University of Pretoria. Projects, free browser tools, CV and contact details.";
-        _meta = new($"{SiteOptions.Author}, Information Science student and developer in Pretoria", about, "/")
+        const string about = "Junior software engineer at Cirrus Bridge, with a BIT in Information Science from the University of Pretoria. Projects, free browser tools, CV and contact details.";
+        _meta = new($"{SiteOptions.Author}, software engineer in Pretoria", about, "/")
         {
             Image = "/og/home.png",
             Data =
@@ -80,7 +78,8 @@
                 new Dictionary<string, object> { ["@type"] = "WebSite", ["@id"] = $"{Options.Url}/#website", ["url"] = $"{Options.Url}/", ["name"] = SiteOptions.Author, ["description"] = about, ["inLanguage"] = "en-ZA", ["publisher"] = Heads.Me },
                 new Dictionary<string, object>
                 {
-                    ["@type"] = "Person", ["@id"] = $"{Options.Url}/#person", ["name"] = SiteOptions.Author, ["url"] = $"{Options.Url}/", ["jobTitle"] = "BIT (Information Science) student",
+                    ["@type"] = "Person", ["@id"] = $"{Options.Url}/#person", ["name"] = SiteOptions.Author, ["url"] = $"{Options.Url}/", ["jobTitle"] = "Junior Software Engineer",
+                    ["worksFor"] = new Dictionary<string, object> { ["@type"] = "Organization", ["name"] = "Cirrus Bridge", ["url"] = "https://cirrusbridge.com/" },
                     ["alumniOf"] = new Dictionary<string, object> { ["@type"] = "CollegeOrUniversity", ["name"] = "University of Pretoria" },
                     ["address"] = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["addressLocality"] = "Pretoria", ["addressCountry"] = "ZA" },
                     ["sameAs"] = new[] { "https://github.com/stephanbredenhann", "https://linkedin.com/in/stephan-bredenhann-a67803326" },

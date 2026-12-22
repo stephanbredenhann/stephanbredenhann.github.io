@@ -8,34 +8,34 @@
 @((MarkupString)$"<script>{Head.ThemeScript}</script>")
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.png" type="image/png">
-<link rel="alternate" type="application/rss+xml" title="@SiteOptions.Author" href="/blog/feed.xml">
+@if (HasPosts) { <link rel="alternate" type="application/rss+xml" title="@SiteOptions.Author" href="/blog/feed.xml"> }
 @((MarkupString)(Built.FontPreload + Built.Tags("src/site.ts")))
 </head>
 <body data-site class="@(Home ? "home" : null)">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
     <a class="bar__home" href="/">@SiteOptions.Author</a>
-    <nav aria-label="Primary">
+    @* On a phone this is a full screen that the button at the bottom opens; the browser does that by itself. *@
+    <nav id="menu" aria-label="Primary" popover>
         <a href="/#landing">Home</a>
         <a href="/#projects">Projects</a>
         <a href="/#tools">Tools</a>
-        @if (HasPosts) { <a href="/blog">Blog</a> }
         <a href="/#experience">Experience</a>
         <a href="/#education">Education</a>
         <a href="/#skills">Skills</a>
         <a href="/#contact">Contact</a>
+        @if (HasPosts) { <a href="/blog">Blog</a> }
+        <button type="button" class="menu" popovertarget="menu" popovertargetaction="hide">Close</button>
     </nav>
     <button type="button" class="theme" data-theme-toggle aria-label="Switch between dark and light">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg>
     </button>
 </header>
+<button type="button" class="menu" popovertarget="menu">Menu</button>
 <main id="main" class="@(Home ? null : "page")">
 @ChildContent
 </main>
-@if (!Home)
-{
-    <footer class="foot"><SmallPrint /></footer>
-}
+<footer class="foot"><SmallPrint HasPosts="HasPosts" /></footer>
 </body>
 </html>
 @code {

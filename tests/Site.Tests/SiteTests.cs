@@ -27,7 +27,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     [Fact]
     public async Task Every_public_page_answers()
     {
-        foreach (var path in (string[])["/", "/blog", "/privacy", "/timetable/", "/radar/", "/radar/some/plane", "/bg-remover/", "/qr-maker/", "/benchmark/", "/google42817b8db08f3587.html",
+        foreach (var path in (string[])["/", "/blog", "/privacy", "/timetable/", "/radar/", "/radar/some/plane", "/bg-remover/", "/qr-maker/", "/benchmark/", "/dns/", "/google42817b8db08f3587.html",
             "/Stephan-Bredenhann-CV.pdf", "/og/home.png", "/og/radar.png", "/robots.txt", "/sitemap.xml", "/blog/feed.xml", "/admin", "/healthz"])
             Assert.True((await app.Ask(path)).Status == 200, path);
     }
@@ -37,13 +37,27 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     {
         var home = await app.Ask("/");
         Assert.Matches("script-src 'self' 'sha256-[^']+'", home.Header("Content-Security-Policy"));
-        Assert.Contains("mailto:hello@example.com", home.Text);
+        Assert.Contains("mailto:s.bredenhann456@gmail.com", home.Text);
+        Assert.Contains("mailto:u23667436@tuks.co.za", home.Text);
+        Assert.DoesNotContain("id=\"blog\"", home.Text);
+        Assert.DoesNotContain("feed.xml", home.Text);
         // No posts yet, so no link to an empty blog.
         Assert.DoesNotContain("href=\"/blog\"", home.Text);
         var files = Regex.Matches(home.Text, "(?:src|href)=\"(/assets/[^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
         Assert.NotEmpty(files);
         foreach (var file in files) Assert.True((await app.Ask(file)).Status == 200, file);
         Assert.Contains("immutable", (await app.Ask(files.First(f => f.EndsWith(".css")))).Header("Cache-Control"));
+    }
+
+    /// <summary>A standing wish: the town is not named anywhere a visitor can read it. Addresses of the projects still have it.</summary>
+    [Fact]
+    public async Task The_town_is_never_named()
+    {
+        foreach (var path in (string[])["/", "/privacy", "/dns/", "/sitemap.xml", "/blog"])
+        {
+            var text = Regex.Replace(await app.Text(path), "https?://[^\"'<\\s]+", "");
+            Assert.False(text.Contains("orania", StringComparison.OrdinalIgnoreCase), path);
+        }
     }
 
     [Theory]
@@ -79,7 +93,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     [Fact]
     public async Task The_admin_is_closed_to_strangers()
     {
-        foreach (var path in (string[])["report", "clicks", "posts", "posts/1/preview", "posts.zip", "live", "export.csv", "redirects"]) Assert.True((await app.Ask($"/admin/api/{path}")).Status == 401, path);
+        foreach (var path in (string[])["report", "clicks", "posts", "posts/1/preview", "posts.zip", "live", "export.csv", "redirects", "access"]) Assert.True((await app.Ask($"/admin/api/{path}")).Status == 401, path);
         Assert.Equal(401, (await app.Ask("/admin/api/posts", HttpMethod.Post, headers: ("Origin", app.Base))).Status);
         Assert.Equal(404, (await app.Ask("/admin/api/nothing")).Status);
         Assert.Equal(403, (await app.Login(SiteApp.Password, "7.7.7.1", "https://evil.example")).Status);

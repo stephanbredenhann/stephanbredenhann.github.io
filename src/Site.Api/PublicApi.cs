@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security;
 using System.Text;
 using System.Text.Json;
@@ -20,7 +21,7 @@ public static class PublicApi
     {
         void Get(string pattern, Delegate handler) => app.MapMethods(pattern, Read, handler);
 
-        Get("/", async (Posts posts) => Page<HomePage>(new { Posts = await posts.Live(DateTimeOffset.UtcNow) }));
+        Get("/", async (Posts posts, RoadFund road) => Page<HomePage>(new { Posts = await posts.Live(DateTimeOffset.UtcNow), Road = road.Now }));
         Get("/privacy", async (Posts posts) => Page<PrivacyPage>(new { HasPosts = (await posts.Live(DateTimeOffset.UtcNow)).Count > 0 }));
 
         Get("/blog", async (Posts posts) => Page<BlogPage>(new { Posts = await posts.Live(DateTimeOffset.UtcNow) }));
@@ -44,7 +45,29 @@ public static class PublicApi
             return Results.Bytes(images.Make(title), "image/png");
         });
 
-        foreach (var tool in Content.Apps)
+        app.MapMethods("/dns/", Read, async (string? name, Posts posts, Dns dns) =>
+        {
+            var hasPosts = (await posts.Live(DateTimeOffset.UtcNow)).Count > 0;
+            if (string.IsNullOrWhiteSpace(name)) return Page<DnsPage>(new { HasPosts = hasPosts });
+            return Dns.Parse(name) is { } host ? Page<DnsPage>(new { HasPosts = hasPosts, Typed = name, Report = await dns.Look(host, DateTimeOffset.UtcNow) }) : Page<DnsPage>(new { HasPosts = hasPosts, Typed = name }, 400);
+        }).RequireRateLimiting("dns");
+
+        app.MapGet("/api/subdomains", async (string? name, Subdomains names, CancellationToken stop) =>
+            Dns.Parse(name) is { } zone && zone.Contains('.') && !IPAddress.TryParse(zone, out _) ? Page<SubdomainList>(new { Report = await names.Find(zone, stop) }) : Results.BadRequest()).RequireRateLimiting("names");
+
+        app.MapPost("/access/{id}", async (string id, HttpContext ctx, Access access, Posts posts) =>
+        {
+            if (Access.Find(id) is not { } project) return await Missing(ctx);
+            if (!SameOrigin(ctx.Request) || !ctx.Request.HasFormContentType || ctx.Request.ContentLength is null or > 16384) return Results.BadRequest();
+            var form = await ctx.Request.ReadFormAsync();
+            // Only a program fills in the field nobody can see.
+            var result = form["website"].ToString().Length > 0 ? new Access.Result(true, "Request sent.") : await access.Request(project, form["email"], form["github"], form["why"], DateTimeOffset.UtcNow);
+            var status = result.Ok ? 200 : 400;
+            return ctx.Request.Headers.Accept.ToString().Contains("application/json") ? Results.Json(new { result.Ok, result.Message }, statusCode: status)
+                : Page<AccessPage>(new { HasPosts = (await posts.Live(DateTimeOffset.UtcNow)).Count > 0, Project = project, Result = result, Email = form["email"].ToString(), GitHub = form["github"].ToString(), Why = form["why"].ToString() }, status);
+        }).RequireRateLimiting("access");
+
+        foreach (var tool in Content.Apps.Where(t => !t.Rendered))
         {
             IResult Open(Head head, IWebHostEnvironment env, HttpContext ctx)
             {
@@ -75,6 +98,12 @@ public static class PublicApi
 
         app.MapGet("/healthz", async (Sql sql) => { await sql.One("select 1 as ok"); return "ok"; });
     }
+
+    /// <summary>Who a limit counts for. One IPv6 connection owns a whole /64, so the rest of the address says nothing.</summary>
+    public static string Household(IPAddress? ip) => ip switch
+    {
+        null => "", { IsIPv4MappedToIPv6: true } => ip.MapToIPv4().ToString(), { AddressFamily: System.Net.Sockets.AddressFamily.InterNetworkV6 } => Convert.ToHexString(ip.GetAddressBytes()[..8]), _ => ip.ToString(),
+    };
 
     public static bool SameOrigin(HttpRequest r) => Uri.TryCreate(r.Headers.Origin.ToString(), UriKind.Absolute, out var origin) && origin.Authority == r.Host.Value;
 

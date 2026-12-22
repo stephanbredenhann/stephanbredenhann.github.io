@@ -56,8 +56,8 @@ services:
       SITE_URL: https://${SITE_HOST:-stephanbredenhann.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in deploy/.env}
       ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
-      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
-      CONTACT_EMAIL_2: ${CONTACT_EMAIL_2:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
       HITS_RETENTION_DAYS: ${HITS_RETENTION_DAYS:-90}
       ForwardedHeaders__KnownNetworks: ${TRUSTED_PROXIES:?set TRUSTED_PROXIES in deploy/.env}
       # localhost keeps the healthcheck passing.

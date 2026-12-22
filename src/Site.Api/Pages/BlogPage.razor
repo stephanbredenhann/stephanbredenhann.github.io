@@ -27,7 +27,7 @@
             return;
         }
         _tags = [.. Posts.SelectMany(p => p.Tags).GroupBy(t => t).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).Select(g => g.Key)];
-        _meta = new($"Blog, {me}", $"Writing by {me}, an Information Science student in Pretoria, about building software and what it teaches.", "/blog")
+        _meta = new($"Blog, {me}", $"Writing by {me}, a software engineer in Pretoria, about building software and what it teaches.", "/blog")
         {
             Image = "/og/blog.png",
             Index = Posts.Count > 0,

@@ -1,0 +1,16 @@
+<form class="ask" method="post" action="/access/@Project.Id" data-ask>
+    <p class="ask__about">The code is private. I read every request, and GitHub sends you an invitation when it is approved.</p>
+    @if (Problem is not null) { <p class="ask__problem" role="alert">@Problem</p> }
+    <label>GitHub username<input name="github" value="@GitHub" required maxlength="200" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    <label>Email<input name="email" type="email" value="@Email" required maxlength="200" autocomplete="email"></label>
+    <label><span>Why you would like to see it <span class="muted">(optional)</span></span><textarea name="why" rows="2" maxlength="1000">@Why</textarea></label>
+    <label class="ask__trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="button">Send request</button>
+</form>
+@code {
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter] public string? Problem { get; set; }
+    [Parameter] public string Email { get; set; } = "";
+    [Parameter] public string GitHub { get; set; } = "";
+    [Parameter] public string Why { get; set; } = "";
+}

@@ -4,13 +4,13 @@ using Npgsql;
 namespace Site;
 
 /// <summary>`dotnet run -- demo`: the whole site with invented visitors and sample posts, in its own throwaway database.</summary>
-public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
+public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access access)
 {
     public static Dictionary<string, string?> Settings(string connection) => new()
     {
         // synchronous_commit only trades safety for speed; this data is made up anyway.
         ["ConnectionStrings:Default"] = new NpgsqlConnectionStringBuilder(connection) { Database = "site_demo", Options = "-c synchronous_commit=off" }.ToString(),
-        ["Demo"] = "true", ["SITE_URL"] = "http://localhost:8090", ["ADMIN_PASSWORD"] = "demo-demo-demo", ["CONTACT_EMAIL"] = "hello@example.com", ["Uploads:Root"] = Path.Combine(Path.GetTempPath(), "site-demo-uploads"),
+        ["Demo"] = "true", ["SITE_URL"] = "http://localhost:8090", ["ADMIN_PASSWORD"] = "demo-demo-demo", ["Uploads:Root"] = Path.Combine(Path.GetTempPath(), "site-demo-uploads"),
     };
 
     readonly Random _random = new(20261222);
@@ -39,16 +39,18 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.2 Safari/605.1.15",
         "Mozilla/5.0 (X11; Linux x86_64; rv:148.0) Gecko/20100101 Firefox/148.0",
     ];
-    static readonly (string Name, double Seen)[] Sections = [("landing", 0.98), ("road-paving", 0.88), ("flight-tracker", 0.76), ("better-notes", 0.68), ("local-kanban", 0.6), ("timetable", 0.62), ("background-remover", 0.52), ("qr-maker", 0.48), ("writing", 0.45), ("experience", 0.4), ("education", 0.33), ("skills", 0.28), ("contact", 0.3)];
+    static readonly (string Name, double Seen)[] Sections = [("landing", 0.98), ("road-paving", 0.88), ("inppms", 0.82), ("stage-race", 0.77), ("holiday-programme", 0.74), ("flight-tracker", 0.7), ("better-notes", 0.66), ("local-kanban", 0.6), ("timetable", 0.62), ("background-remover", 0.52), ("qr-maker", 0.48), ("dns-lookup", 0.46), ("experience", 0.4), ("education", 0.33), ("skills", 0.28), ("contact", 0.3), ("writing", 0.24)];
     static readonly Dictionary<string, string[]> Buttons = new()
     {
-        ["/timetable/"] = ["Add module", "Save as PDF", "Clear"], ["/bg-remover/"] = ["Download PNG"], ["/qr-maker/"] = ["Contact", "Download PNG"], ["/radar/"] = ["Centre map"], ["/benchmark/"] = ["Copy prompt"],
+        ["/timetable/"] = ["Add module", "Save as PDF", "Clear"], ["/bg-remover/"] = ["Download PNG"], ["/qr-maker/"] = ["Contact", "Download PNG"], ["/radar/"] = ["Centre map"], ["/dns/"] = ["Look up"], ["/benchmark/"] = ["Copy prompt"],
     };
 
     public async Task Fill()
     {
         Console.WriteLine("Making up some visitors...");
         await WritePosts();
+        await access.Request(Access.Find("road-paving")!, "lerato@example.com", "sample-visitor", "We are looking at something similar for our town.", _now.AddHours(-30));
+        await access.Request(Access.Find("stage-race")!, "recruiter@example.com", "another-sample", "", _now.AddHours(-4));
         var visits = new List<Func<Task>>();
         var hits = new List<Hit>();
         var i = 0;
@@ -106,7 +108,7 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log)
         var width = phone ? 390 : Pick((1366, 3.0), (1536, 4), (1920, 5), (2560, 1));
         var written = _posts.Where(p => p.At < at).Select(p => p.Path).ToArray();
         (string, double)[] blog = written.Length > 0 ? [("/blog", 4), (written[0], 11), (written[^1], 3)] : [];
-        var path = from.Contains("reddit") && written.Length > 0 ? written[0] : Pick([("/", 44), ("/timetable/", 30), ("/radar/", 9), ("/bg-remover/", 6), ("/qr-maker/", 6), .. blog]);
+        var path = from.Contains("reddit") && written.Length > 0 ? written[0] : Pick([("/", 44), ("/timetable/", 30), ("/radar/", 9), ("/bg-remover/", 6), ("/qr-maker/", 6), ("/dns/", 5), .. blog]);
 
         var pulses = new List<(JsonElement Body, DateTimeOffset At)>();
         for (var n = 0; n < 5; n++)
