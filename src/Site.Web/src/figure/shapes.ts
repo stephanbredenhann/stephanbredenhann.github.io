@@ -19,7 +19,7 @@ export interface Cloud {
     /** Movement of its own: the radar's sweep, a voice, runners on a ridge, or loose parts that swing this far. */
     sweep?: number; wave?: number; run?: number; sway?: V;
 }
-export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'away';
+export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'weights' | 'away';
 /** The elephant is read from a file, the others are worked out. */
 export type Drawn = Exclude<Shape, 'elephant'>;
 
@@ -331,12 +331,39 @@ const signs = (n: number) => shape(n, { pitch: .06, yaw: -.3 }, (pen) => {
     }
 });
 
+/** A dumbbell: a bar with three plates on each side, smaller towards the ends. */
+const weights = (n: number) => shape(n, { pitch: .3, yaw: -.72 }, (pen) => {
+    const s = pen.step, seen = (d: V) => pen.turned(d)[2] > -.3;
+    /** A round bar from one x to another. */
+    const bar = (from: number, to: number, r: number, tone: number) => {
+        const around = Math.max(6, Math.round(2 * Math.PI * r / (s * NARROW))), rows = Math.max(1, Math.round((to - from) / s));
+        for (let i = 0; i < around; i++) {
+            const a = i / around * 2 * Math.PI, d: V = [0, Math.cos(a), Math.sin(a)];
+            if (seen(d)) for (let k = 0; k < rows; k++) pen.dot([from + (k + .5) / rows * (to - from), d[1] * r, d[2] * r], tone, d);
+        }
+    };
+    /** The flat side of a plate, with a groove near its edge. */
+    const side = (x: number, out: number, r: number) => {
+        if (!seen([out, 0, 0])) return;
+        for (let q = r - s / 2; q > 0; q -= s) {
+            const around = Math.max(1, Math.round(2 * Math.PI * q / (s * NARROW))), groove = r > .1 && Math.abs(q - r * .8) < .009;
+            for (let i = 0; i < around; i++) { const a = i / around * 2 * Math.PI; pen.dot([x, Math.cos(a) * q, Math.sin(a) * q], groove ? .15 : .85, [out, 0, 0]); }
+        }
+    };
+    bar(-.18, .18, .034, .6);
+    for (const end of [-1, 1]) for (const [at, thick, r] of [[.18, .085, .27], [.275, .07, .215], [.355, .055, .16], [.41, .05, .045]]) {
+        const [a, b] = [at * end, (at + thick) * end];
+        bar(Math.min(a, b), Math.max(a, b), r, 1);
+        side(b, end, r); side(a, -end, r);
+    }
+});
+
 export function makeShape(name: Drawn, face: Cloud): Cloud {
     const n = face.place.length / 4;
     switch (name) {
         case 'face': return face;
         case 'cutout': return cutout(face);
         case 'away': return away(face);
-        default: return { road, radar, voice, board, week, code, race, month, signs }[name](n);
+        default: return { road, radar, voice, board, week, code, race, month, signs, weights }[name](n);
     }
 }
