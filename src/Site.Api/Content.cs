@@ -24,7 +24,7 @@ public static class Content
             "They buy 1 m² sections on an interactive map and follow construction as it happens, with separate access for buyers and administrators. For now it is a proof of concept for a real-world application.",
             ["Angular", "TypeScript", ".NET Core", "C#", "Azure"],
             [new("Open the app", "https://bou.orania.co.za/"), new("Source code", $"{Repo}/Diamant-Laan-Projek")]),
-        new("flight-tracker", "radar", "ADS-B Flight Tracker, South Africa",
+        new("flight-tracker", "radar", "ADS‑B Flight Tracker (South Africa)",
             "Every aircraft over South Africa, live on a map.",
             "It uses public ADS-B data. Positions come from the airplanes.live API and photos of each plane from planespotters.net.",
             ["Angular", "TypeScript", "Leaflet"],
@@ -61,9 +61,9 @@ public static class Content
     [
         new("Feb 2025 to Nov 2025", "Information Science Department Tutor", "University of Pretoria",
             ["Tutored first-year students in INL 110 and INL 120, helping with coursework and marking assignments."]),
-        new("Mar 2024 to now", "Part-time bartender", "Buffelsfontein Beesboerdery",
+        new("Mar 2024 to now", "Part-Time Bartender", "Buffelsfontein Beesboerdery",
             ["Teamwork, customer service and working efficiently, balanced with full-time study."]),
-        new("2020 to now", "Various hospitality roles", "Seasonal and holiday staff",
+        new("2020 to now", "Various Hospitality Roles", "Seasonal and Holiday Staff",
             ["Several hospitality jobs over school and university holidays, which taught me to adapt, communicate and stay calm under pressure."]),
     ];
 
@@ -72,20 +72,19 @@ public static class Content
         new("2024 to 2026", "BIT (Information Science)", "University of Pretoria",
             ["First year 76%, second year 71%, third year 76% (first semester).", "A degree in IT with a focus on Information Science: IT concepts, programming and systems analysis."],
             [new("University of Pretoria", "https://www.up.ac.za/"), new("School of Information Technology", "https://www.up.ac.za/school-of-information-technology"),
-                new("Programme yearbook", "https://www.up.ac.za/yearbooks/2024/EBIT-faculty/UD-programmes/view/12133300")]),
-        new("2022", "National Senior Certificate", "Independent Examinations Board (IEB)", ["81% average, with 3 distinctions."]),
+                new("Programme Yearbook", "https://www.up.ac.za/yearbooks/2024/EBIT-faculty/UD-programmes/view/12133300")]),
+        new("2022", "IEB National Senior Certificate", "Independent Examinations Board (IEB)", ["81% average, with 3 distinctions."]),
     ];
 
     public static readonly (string Name, string Text)[] Skills =
     [
-        ("Languages", "C#, TypeScript, JavaScript, Python, C++, SQL, HTML, CSS"),
-        ("Frameworks and tools", ".NET, Angular, Ionic, Node.js, Git, Jupyter Notebooks, NumPy, Matplotlib"),
-        ("Web development", "Responsive design, accessibility and modern front-end development"),
-        ("Software development", "Object-oriented programming, debugging and software engineering practices"),
+        ("Languages & Frameworks", "C#, TypeScript, JavaScript, Python, C++, SQL, HTML, CSS, .NET, Angular, Ionic, Node.js, Git, Jupyter Notebooks, NumPy, Matplotlib"),
+        ("Interpersonal", "Communication, teamwork, problem solving, adaptability and time management, from group projects, tutoring and customer-facing work"),
+        ("Web Development", "Responsive design, accessibility and modern front-end development"),
+        ("Software Development", "Object-oriented programming, debugging and software engineering practices"),
         ("Databases", "Relational database management systems and SQL"),
-        ("Systems design", "Design principles and UML, for design and documentation"),
-        ("Operating systems", "At home in Windows and Linux"),
-        ("With people", "Communication, teamwork, problem solving, adaptability and time management, from group projects, tutoring and customer-facing work"),
+        ("Operating Systems", "At home in Windows and Linux"),
+        ("Systems Design & UML", "Design principles and Unified Modeling Language, for design and documentation"),
     ];
 
     public static readonly Tool[] Apps =

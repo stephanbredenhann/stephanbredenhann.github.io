@@ -15,12 +15,12 @@
     </div>
 </section>
 
-<div id="work">
-    <h2 class="sr">Work</h2>
+<div id="projects" class="scenes">
+    <h2>Projects</h2>
     @foreach (var p in Content.Work) { <ProjectCard Project="p" /> }
 </div>
-<div id="tools">
-    <h2 class="sr">Tools</h2>
+<div id="tools" class="scenes">
+    <h2>Tools</h2>
     @foreach (var p in Content.Tools) { <ProjectCard Project="p" /> }
 </div>
 
@@ -28,7 +28,7 @@
     @if (Posts.Count > 0)
     {
         <section id="writing" class="part" aria-labelledby="writing-h">
-            <h2 id="writing-h">Writing</h2>
+            <h2 id="writing-h">Blog</h2>
             <div>
                 <ol class="entries">@foreach (var p in Posts.Take(3)) { <Entry Post="p" /> }</ol>
                 @if (Posts.Count > 3) { <p class="links"><a href="/blog">All posts</a></p> }
@@ -53,7 +53,7 @@
 
 <section id="contact" class="scene finale" data-shape="face" aria-labelledby="contact-h">
     <address class="scene__text">
-        <h2 id="contact-h">Say hello</h2>
+        <h2 id="contact-h">Contact</h2>
         @if (Options.Email.Length > 0) { <p class="finale__mail"><a href="@($"mailto:{Options.Email}")">@Options.Email</a></p> }
         else { <p class="finale__mail"><a href="https://linkedin.com/in/stephan-bredenhann-a67803326">Message me on LinkedIn</a></p> }
         <dl>

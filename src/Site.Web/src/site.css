@@ -45,8 +45,17 @@ a:hover { text-decoration-color: currentColor; }
 .home .bar { position: absolute; inset: 0 0 auto; }
 .home .bar__home { display: none; }
 .bar__home { font-weight: 600; text-decoration: none; margin-right: auto; }
-.bar nav { display: flex; gap: clamp(.9rem, 3.4vw, 2rem); }
+.bar { flex-wrap: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 1.8rem); }
+@media (max-width: 62rem) { body:not(.home) .bar { flex-wrap: wrap; } body:not(.home) .bar nav { order: 3; width: 100%; } }
 .bar nav a { padding-block: .6rem; font-size: 1rem; text-decoration: none; }
+/* Two short rows on a phone, clear of the figure. */
+@media (max-width: 40rem) {
+    .bar { align-items: start; }
+    .home .bar nav { gap: 0 .8rem; }
+    .home .bar nav a { padding-block: .25rem; font-size: .95rem; }
+    .home .theme { margin-top: -.45rem; }
+}
 .bar nav a:hover, .bar__home:hover { text-decoration: underline; }
 .theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -.6rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .theme svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; transition: rotate .4s; }
@@ -62,6 +71,10 @@ a:hover { text-decoration-color: currentColor; }
 .scene__lead { margin-top: 1.4rem; font-size: clamp(1.15rem, min(1.55vw, 5svh), 1.5rem); line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; }
 .scene__more { margin-top: .9rem; color: var(--muted); text-wrap: pretty; }
 .scene .links { margin-top: 1.7rem; }
+/* The section's name stays in the corner while its projects pass. */
+.figure ~ .scenes > h2 { position: sticky; z-index: 1; top: 0; }
+.scenes > h2 { height: 3.5rem; padding: 1.6rem var(--side) 0; font-size: 1.25rem; line-height: 1; letter-spacing: -.02em; }
+.scenes > h2 + .scene { margin-top: -3.5rem; }
 /* Taller than wide: the figure stands above the words. */
 @media (max-aspect-ratio: 1) {
     .scene { align-items: end; padding-top: 57svh; padding-bottom: clamp(1.5rem, 5svh, 4rem); }

@@ -209,9 +209,12 @@ export async function startFigure(canvas: HTMLCanvasElement) {
     function scrolled() {
         const now = reading();
         if (now !== current) become(now);
-        // On a tall window the text scrolls up over the figure, so it bows out before it gets there.
+        // Text bows out before it reaches the section's name at the top, or on a tall window the figure.
         const h = document.documentElement.clientHeight;
-        for (const el of lines) el.style.opacity = stage.upright ? String(smooth((el.getBoundingClientRect().top / h - .3) / .16)) : '';
+        for (const el of lines) {
+            const { top } = el.getBoundingClientRect();
+            el.style.opacity = String(smooth(stage.upright ? (top / h - .3) / .16 : (top - 26) / 26));
+        }
         drawn = false;
     }
     addEventListener('scroll', scrolled, { passive: true });
