@@ -1,0 +1,24 @@
+<Shell Meta="_meta" HasPosts="HasPosts">
+<header class="title"><h1>Privacy</h1></header>
+<div class="prose" data-section="privacy">
+    <p>This site counts visits with its own code on its own server. No cookies, no Google Analytics, nothing shared with anyone.</p>
+    <h2>What is recorded</h2>
+    <ul>
+        <li>The page, how long it was open and in use, how far it was scrolled, and which sections were on screen.</li>
+        <li>Where on the page clicks land, and which links and buttons they hit. Never anything you type.</li>
+        <li>The site you came from, and any campaign tag in the link.</li>
+        <li>Country (worked out from your time zone, not your address), language, screen width, and the type of browser, system and device.</li>
+        <li>Loading speed and script errors.</li>
+    </ul>
+    <h2>What is not</h2>
+    <p>Your IP address is never stored. Together with your browser's name and a random key it is turned into a code that tells one visitor from another for a single day. The key is deleted within two days, after which the code cannot be traced back to anyone.</p>
+    <p>Files you open in the background remover and text you put in the QR maker stay on your device.</p>
+    <h2>Switch it off</h2>
+    <p>This setting is kept in this browser only.</p>
+    <p><button type="button" class="button" data-stats-switch>Stop counting my visits</button></p>
+</div>
+</Shell>
+@code {
+    [Parameter] public bool HasPosts { get; set; }
+    static readonly Meta _meta = new($"Privacy, {SiteOptions.Author}", "What this site measures about visits, what it does not, and how to switch it off.", "/privacy");
+}

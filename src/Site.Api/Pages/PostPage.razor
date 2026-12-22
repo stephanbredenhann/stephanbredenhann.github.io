@@ -1,0 +1,83 @@
+@inject Head Heads
+@inject SiteOptions Options
+@inject Posts Store
+<Shell Meta="_meta" HasPosts="true">
+@if (Preview) { <p class="notice">Preview. Only you can see this.</p> }
+<article>
+    <header class="post-head">
+        <div>
+            <h1>@_title</h1>
+            @if (Post.Description.Length > 0) { <p class="post-head__lead">@Post.Description</p> }
+            <p class="muted"><time datetime="@Dates.Iso(_at)">@Dates.Long(_at)</time>, <span>@_text.Minutes min read</span>@if (_revised) {<span>. Updated <time datetime="@Dates.Iso(Post.UpdatedAt)">@Dates.Long(Post.UpdatedAt)</time></span>}</p>
+        </div>
+        <figure>
+            @((MarkupString)Sky.Svg(_at, 3.9, $"Star chart of the sky over Pretoria at {Dates.Clock(_at)} on {Dates.Long(_at)}"))
+            <figcaption>Pretoria, @Dates.Clock(_at)</figcaption>
+        </figure>
+    </header>
+    <div class="post-body">
+        @if (_text.Toc.Count > 2)
+        {
+            <details class="toc" open>
+                <summary>Contents</summary>
+                <ol>@foreach (var h in _text.Toc) { <li class="@($"toc__{h.Level}")"><a href="@($"#{h.Id}")">@h.Text</a></li> }</ol>
+            </details>
+        }
+        <div>
+            <div class="prose" data-section="article">@((MarkupString)_text.Html)</div>
+            <footer class="post-end" data-read-seconds="@(_text.Minutes * 60)">
+                @if (Post.Tags.Length > 0) { <p class="tags">@foreach (var t in Post.Tags) { <a class="tag" href="/blog/tag/@Posts.Slugify(t)">@t</a> }</p> }
+                @if (Options.Email.Length > 0) { <p>Spotted a mistake or want to argue? <a href="@($"mailto:{Options.Email}?subject={Uri.EscapeDataString(_title)}")">Email me</a>.</p> }
+            </footer>
+        </div>
+    </div>
+</article>
+@if (_next.Length > 0)
+{
+    <section class="next" data-section="read-next" aria-labelledby="next-h">
+        <h2 id="next-h">Read next</h2>
+        <ol class="entries">@foreach (var p in _next) { <Entry Post="p" /> }</ol>
+    </section>
+}
+</Shell>
+@code {
+    [Parameter, EditorRequired] public Post Post { get; set; } = null!;
+    [Parameter, EditorRequired] public List<Post> All { get; set; } = [];
+    [Parameter] public bool Preview { get; set; }
+    Meta _meta = null!;
+    Rendered _text = null!;
+    DateTimeOffset _at;
+    bool _revised;
+    string _title = "";
+    Post[] _next = [];
+
+    protected override void OnParametersSet()
+    {
+        _text = Store.Rendered(Post);
+        _at = Post.PublishedAt ?? DateTimeOffset.UtcNow;
+        _revised = Post.UpdatedAt - _at > TimeSpan.FromDays(1);
+        _title = Post.Title.Length > 0 ? Post.Title : "Untitled";
+        // Same subject first, then whatever was written closest in time.
+        _next = [.. All.Where(p => p.Id != Post.Id).OrderByDescending(p => p.Tags.Intersect(Post.Tags).Count()).ThenBy(p => (p.PublishedAt!.Value - _at).Duration()).Take(2)];
+
+        var (path, url) = ($"/blog/{Post.Slug}", $"{Options.Url}/blog/{Post.Slug}");
+        var image = $"/og/{Post.Slug}.png?v={Post.UpdatedAt.ToUnixTimeSeconds()}";
+        var (published, modified) = (Dates.Iso(_at), Dates.Iso(Post.UpdatedAt > _at ? Post.UpdatedAt : _at));
+        var pictures = new List<string> { Options.Url + image };
+        if (_text.FirstImage is { } first && Uri.TryCreate(Options.Uri, first, out var full)) pictures.Add(full.ToString());
+        var description = Store.Summary(Post);
+        var data = new Dictionary<string, object>
+        {
+            ["@type"] = "BlogPosting", ["@id"] = $"{url}#post", ["mainEntityOfPage"] = url, ["url"] = url, ["headline"] = _title.Length > 110 ? _title[..110] : _title, ["description"] = description,
+            ["datePublished"] = published, ["dateModified"] = modified, ["wordCount"] = _text.Words, ["inLanguage"] = "en-ZA", ["image"] = pictures,
+            ["author"] = Heads.Writer, ["publisher"] = Heads.Me, ["isPartOf"] = new Dictionary<string, object> { ["@id"] = $"{Options.Url}/blog#blog" },
+        };
+        if (Post.Tags.Length > 0) data["keywords"] = string.Join(", ", Post.Tags);
+        _meta = new(_title, description, path)
+        {
+            Image = Preview ? null : image, Type = "article", Index = !Preview,
+            Extra = [("article:published_time", published), ("article:modified_time", modified), ("article:author", SiteOptions.Author), .. Post.Tags.Select(t => ("article:tag", t))],
+            Data = [data, Heads.Crumbs(("Home", "/"), ("Blog", "/blog"), (_title, path))],
+        };
+    }
+}

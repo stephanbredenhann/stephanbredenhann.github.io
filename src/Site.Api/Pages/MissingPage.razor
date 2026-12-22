@@ -1,0 +1,12 @@
+<Shell Meta="_meta" HasPosts="HasPosts">
+<header class="title"><h1>Nothing here</h1><p>This page moved or never existed. Try one of these:</p></header>
+<ul class="plain">
+    <li><a href="/">Home and CV</a></li>
+    @if (HasPosts) { <li><a href="/blog">Blog</a></li> }
+    @foreach (var t in Content.Apps.Where(t => !t.Hidden)) { <li><a href="@t.Path">@t.Name</a></li> }
+</ul>
+</Shell>
+@code {
+    [Parameter] public bool HasPosts { get; set; }
+    static readonly Meta _meta = new($"Page not found, {SiteOptions.Author}", "This page does not exist.", "/404") { Index = false };
+}

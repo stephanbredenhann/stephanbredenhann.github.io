@@ -42,7 +42,7 @@ if [ "$(docker inspect -f '{{.State.Running}}' website 2>/dev/null)" = true ]; t
 fi
 
 log "Starting"
-if ! $COMPOSE up -d --wait --wait-timeout 60; then
+if ! $COMPOSE up -d --wait --wait-timeout 120; then
   echo "The site did not become healthy. Last logs:"
   $COMPOSE logs --tail 60
   exit 1

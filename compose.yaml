@@ -1,0 +1,13 @@
+# Postgres for development and tests: docker compose up -d
+# The live site uses deploy/compose.yaml.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: site
+      POSTGRES_PASSWORD: site
+      POSTGRES_DB: site
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+volumes:
+  db:

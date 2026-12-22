@@ -1,0 +1,14 @@
+@inject Posts Store
+<li class="entry">
+    <a href="/blog/@Post.Slug">
+        @((MarkupString)Sky.Svg(Post.PublishedAt!.Value, 2.9, null))
+        <div>
+            <h3 class="entry__title">@Post.Title</h3>
+            <p class="entry__summary">@Store.Summary(Post)</p>
+            <p class="entry__meta"><time datetime="@Dates.Iso(Post.PublishedAt!.Value)">@Dates.Long(Post.PublishedAt!.Value)</time>, @Store.Rendered(Post).Minutes min read</p>
+        </div>
+    </a>
+</li>
+@code {
+    [Parameter, EditorRequired] public Post Post { get; set; } = null!;
+}

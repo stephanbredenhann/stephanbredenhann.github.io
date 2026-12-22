@@ -1,0 +1,45 @@
+@inject Head Heads
+@inject SiteOptions Options
+<Shell Meta="_meta" HasPosts="@(Posts.Count > 0)">
+<header class="title">
+    <h1>@(Tag ?? "Blog")</h1>
+    @if (Tag is not null) { <p><a href="/blog">All posts</a></p> }
+    else { <p>@(Posts.Count > 0 ? "Each star chart is the sky over Pretoria at the minute that post went up." : "Nothing published yet.")</p> }
+    @if (_tags.Length > 0) { <p class="tags">@foreach (var t in _tags) { <a class="tag" href="/blog/tag/@Slug(t)">@t</a> }</p> }
+</header>
+<ol class="entries" data-section="posts">@foreach (var p in Posts) { <Entry Post="p" /> }</ol>
+</Shell>
+@code {
+    [Parameter, EditorRequired] public List<Post> Posts { get; set; } = [];
+    [Parameter] public string? Tag { get; set; }
+    Meta _meta = null!;
+    string[] _tags = [];
+    static string Slug(string tag) => Site.Posts.Slugify(tag);
+
+    protected override void OnParametersSet()
+    {
+        const string me = SiteOptions.Author;
+        if (Tag is { } tag)
+        {
+            var path = $"/blog/tag/{Slug(tag)}";
+            // One post under a tag is just that post again, so keep it out of the index.
+            _meta = new($"Posts about {tag}, {me}", $"Everything {me} has written about {tag}.", path) { Image = "/og/blog.png", Index = Posts.Count > 1, Data = [Heads.Crumbs(("Home", "/"), ("Blog", "/blog"), (tag, path))] };
+            return;
+        }
+        _tags = [.. Posts.SelectMany(p => p.Tags).GroupBy(t => t).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).Select(g => g.Key)];
+        _meta = new($"Blog, {me}", $"Writing by {me}, an Information Science student in Pretoria, about building software and what it teaches.", "/blog")
+        {
+            Image = "/og/blog.png",
+            Index = Posts.Count > 0,
+            Data =
+            [
+                new Dictionary<string, object>
+                {
+                    ["@type"] = "Blog", ["@id"] = $"{Options.Url}/blog#blog", ["url"] = $"{Options.Url}/blog", ["name"] = $"{me}'s blog", ["inLanguage"] = "en-ZA", ["author"] = Heads.Me,
+                    ["blogPost"] = Posts.Take(20).Select(p => new Dictionary<string, object> { ["@type"] = "BlogPosting", ["headline"] = p.Title, ["url"] = $"{Options.Url}/blog/{p.Slug}", ["datePublished"] = Dates.Iso(p.PublishedAt!.Value) }),
+                },
+                Heads.Crumbs(("Home", "/"), ("Blog", "/blog")),
+            ],
+        };
+    }
+}

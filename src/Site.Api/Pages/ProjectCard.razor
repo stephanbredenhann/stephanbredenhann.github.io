@@ -1,0 +1,17 @@
+<article class="project @(Project.Shot is null ? null : "project--shot")">
+    @if (Project.Shot is { } shot)
+    {
+        <a class="project__shot" href="@Project.Links[0].Url" tabindex="-1" aria-hidden="true"><img src="@shot.Src" width="@shot.Width" height="@shot.Height" alt="@shot.Alt" loading="lazy" decoding="async"></a>
+    }
+    <div class="project__text">
+        <h3>@Project.Name</h3>
+        <div>
+            <p>@Project.Text</p>
+            <p class="project__made">@string.Join(", ", Project.Made)</p>
+            <p class="links">@foreach (var link in Project.Links) { <a href="@link.Url">@link.Text<span class="sr">, @Project.Name</span></a> }</p>
+        </div>
+    </div>
+</article>
+@code {
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+}

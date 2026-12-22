@@ -1,0 +1,116 @@
+/* A post's text, on the site and in the editor's preview. */
+.prose {
+    max-width: 42rem;
+    font-size: 1.09rem;
+    line-height: 1.75;
+}
+.prose :is(p, ul, ol) { margin: 1.15em 0; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li > :is(ul, ol) { margin-block: .35rem; }
+.prose > :first-child {
+    margin-top: 0;
+}
+.prose :is(h2, h3, h4) {
+    margin: 2.4em 0 0.6em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--heading);
+    scroll-margin-top: 1.5rem;
+}
+.prose h2 { font-size: 1.7rem; }
+.prose h3 { font-size: 1.3rem; }
+.prose h4 { font-size: 1.1rem; }
+.prose .anchor {
+    text-decoration: none;
+}
+.prose .anchor:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+}
+.prose a:not(.anchor) {
+    color: var(--heading);
+}
+.prose :is(ul, ol) {
+    padding-left: 1.4rem;
+}
+.prose li + li {
+    margin-top: 0.35rem;
+}
+.prose img {
+    height: auto;
+    margin-block: 2rem;
+    border-radius: 8px;
+}
+.prose .figure {
+    display: block;
+    margin-block: 2rem;
+}
+.prose .figure img {
+    margin-block: 0;
+}
+.prose .figcaption {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.prose blockquote {
+    margin: 2rem 0;
+    padding-left: 1.4rem;
+    border-left: 2px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.55;
+}
+.prose hr {
+    margin-block: 3rem;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+.prose :not(pre) > code {
+    padding: 0.12em 0.35em;
+    border-radius: 4px;
+    background: var(--wash);
+    font-size: 0.88em;
+}
+.prose pre {
+    margin-block: 1.75rem;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--code);
+    color: #dbe5f1;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    tab-size: 2;
+}
+.prose table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: 1.75rem;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.97rem;
+    line-height: 1.5;
+}
+.prose :is(th, td) {
+    padding: 0.55rem 1rem 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+:is(.hljs-comment, .hljs-quote) { color: #7e90a7; font-style: italic; }
+:is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type) { color: #e9c27c; }
+:is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute) { color: #a8d1a4; }
+:is(.hljs-number, .hljs-symbol, .hljs-variable, .hljs-template-variable) { color: #e8a98a; }
+:is(.hljs-title, .hljs-section, .hljs-name, .hljs-built_in) { color: #8fb9ea; }
+:is(.hljs-attr, .hljs-property, .hljs-params, .hljs-meta) { color: #b9cbe3; }
+.hljs-deletion { color: #f0958f; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }

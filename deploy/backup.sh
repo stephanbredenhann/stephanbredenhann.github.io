@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
 #
-# Copies posts, images and statistics out of the running container into ~/backups/website, keeping the last 21.
+# Saves posts, statistics and images into ~/backups/website, keeping the last 21.
 # Run it nightly with cron:   30 3 * * *  /path/to/repo/deploy/backup.sh
+# Put one back with:          ./deploy/restore.sh <file>
 #
 set -euo pipefail
 umask 077
 
 DIR="${BACKUP_DIR:-$HOME/backups/website}"
+DOCKER="${DOCKER:-docker}"
 KEEP=21
 mkdir -p "$DIR"
-out="$DIR/website-$(date +%Y%m%d-%H%M%S).tar.gz"
-trap 'rm -f "$out.partial"; docker exec website rm -f /data/snapshot.db' EXIT
+work=$(mktemp -d "$DIR/.partial-XXXXXX")
+trap 'rm -rf "$work"' EXIT
 
-# A plain copy of a database in use can be torn. VACUUM INTO writes a consistent one.
-docker exec website node -e '
-  const { DatabaseSync } = require("node:sqlite");
-  require("node:fs").rmSync("/data/snapshot.db", { force: true });
-  new DatabaseSync("/data/site.db").prepare("VACUUM INTO ?").run("/data/snapshot.db");'
-docker exec website tar -C /data -cz snapshot.db media > "$out.partial"
-mv "$out.partial" "$out"
+$DOCKER exec website-db pg_dump -U site -Fc site > "$work/site.dump"
+$DOCKER exec website tar -C /app/uploads -cf - . > "$work/uploads.tar"
+# A dump that cannot be read back is not a backup.
+$DOCKER exec -i website-db pg_restore --list < "$work/site.dump" > /dev/null
+
+out="$DIR/website-$(date +%Y%m%d-%H%M%S).tar.gz"
+tar -C "$work" -czf "$work/all.tar.gz" site.dump uploads.tar
+mv "$work/all.tar.gz" "$out"
 ls -1t "$DIR"/website-*.tar.gz | tail -n +$((KEEP + 1)) | xargs -r rm --
 echo "$out ($(du -h "$out" | cut -f1))"

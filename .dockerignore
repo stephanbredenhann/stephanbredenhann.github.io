@@ -1,8 +1,14 @@
 .git
-data
-node_modules
 deploy
+docs
 scripts
+tests
+**/node_modules
+**/bin
+**/obj
+**/TestResults
+src/Site.Api/wwwroot
+src/Site.Api/uploads
 .env
 **/.env
 *.md

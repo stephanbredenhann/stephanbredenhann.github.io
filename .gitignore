@@ -4,5 +4,9 @@
 node_modules/
 docs/
 scripts/timetable-export.tsv
-data/
 .env
+bin/
+obj/
+/src/Site.Api/wwwroot/
+/src/Site.Api/uploads/
+TestResults/

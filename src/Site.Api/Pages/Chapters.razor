@@ -1,0 +1,17 @@
+<ol class="chapters">
+@foreach (var c in Items)
+{
+    <li>
+        <p class="chapters__when">@c.When</p>
+        <div>
+            <h3>@c.What</h3>
+            <p class="chapters__where">@c.Where</p>
+            @foreach (var line in c.Text) { <p>@line</p> }
+            @if (c.Links is { } links) { <p class="links">@foreach (var l in links) { <a href="@l.Url">@l.Text</a> }</p> }
+        </div>
+    </li>
+}
+</ol>
+@code {
+    [Parameter, EditorRequired] public Chapter[] Items { get; set; } = [];
+}

@@ -1,0 +1,15 @@
+@* The page the React admin runs in. It holds no data, so it needs no login. *@
+@inject WebAssets Built
+<!DOCTYPE html>
+<html lang="en-ZA" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin</title>
+<meta name="robots" content="noindex, nofollow">
+@((MarkupString)$"<script>{Head.ThemeScript}</script>")
+<link rel="icon" href="/icon.png" type="image/png">
+@((MarkupString)Built.Tags("src/admin/main.tsx"))
+</head>
+<body><div id="root"></div></body>
+</html>

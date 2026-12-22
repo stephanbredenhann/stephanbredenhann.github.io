@@ -1,0 +1,43 @@
+@* The frame around every public page. Rendered once on the server; there is no Blazor in the browser. *@
+@inject Head Heads
+@inject WebAssets Built
+<!DOCTYPE html>
+<html lang="en-ZA" data-theme="dark">
+<head>
+@((MarkupString)Heads.Render(Meta))
+@((MarkupString)$"<script>{Head.ThemeScript}</script>")
+<meta name="theme-color" content="#0E1621">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="@SiteOptions.Author" href="/blog/feed.xml">
+@((MarkupString)(Built.FontPreload + Built.Tags("src/site.ts")))
+</head>
+<body data-site class="@(Home ? "home" : null)">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+    <a class="bar__home" href="/">@SiteOptions.Author</a>
+    <nav aria-label="Primary">
+        <a href="/#work">Work</a>
+        <a href="/#tools">Tools</a>
+        @if (HasPosts) { <a href="/blog">Blog</a> }
+        <a href="/#experience">About</a>
+        <a href="/#contact">Contact</a>
+    </nav>
+    <button type="button" class="theme" data-theme-toggle aria-label="Switch between dark and light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg>
+    </button>
+</header>
+<main id="main" class="@(Home ? null : "page")">
+@ChildContent
+</main>
+@if (!Home)
+{
+    <footer class="foot"><SmallPrint /></footer>
+}
+</body>
+</html>
+@code {
+    [Parameter, EditorRequired] public Meta Meta { get; set; } = null!;
+    [Parameter] public bool HasPosts { get; set; }
+    [Parameter] public bool Home { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

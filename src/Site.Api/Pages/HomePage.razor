@@ -1,0 +1,98 @@
+@inject Head Heads
+@inject SiteOptions Options
+<Shell Meta="_meta" HasPosts="@(Posts.Count > 0)" Home="true">
+<canvas class="sky" data-sky aria-hidden="true"></canvas>
+
+<section id="landing" class="hero" data-look="south" aria-labelledby="name">
+    <canvas class="ridge" data-ridge aria-hidden="true"></canvas>
+    <h1 id="name" class="hero__name"><span>Stephan</span> <span>Bredenhann</span></h1>
+    <div class="hero__foot">
+        <p class="hero__line">Third-year BIT in Information Science at the University of Pretoria</p>
+        <p class="hero__links">
+            <a class="button button--main" href="/Stephan-Bredenhann-CV.pdf" target="_blank" rel="noopener">CV</a>
+            <a class="button" href="https://github.com/stephanbredenhann" rel="me">GitHub</a>
+            <a class="button" href="https://linkedin.com/in/stephan-bredenhann-a67803326" rel="me">LinkedIn</a>
+        </p>
+        <p class="hero__sky" data-sky-caption>The sky over Pretoria, right now.</p>
+    </div>
+</section>
+
+<div class="ground">
+    <section id="work" class="part" aria-labelledby="work-h">
+        <h2 id="work-h">Work</h2>
+        <div class="projects">
+            @foreach (var p in Content.Work) { <ProjectCard Project="p" /> }
+        </div>
+    </section>
+    <section id="tools" class="part" aria-labelledby="tools-h">
+        <h2 id="tools-h">Tools</h2>
+        <div class="projects projects--tools">
+            @foreach (var p in Content.Tools) { <ProjectCard Project="p" /> }
+        </div>
+    </section>
+    @if (Posts.Count > 0)
+    {
+        <section id="writing" class="part" aria-labelledby="writing-h">
+            <h2 id="writing-h">Writing</h2>
+            <div>
+                <ol class="entries">@foreach (var p in Posts.Take(3)) { <Entry Post="p" /> }</ol>
+                @if (Posts.Count > 3) { <p class="links"><a href="/blog">All posts</a></p> }
+            </div>
+        </section>
+    }
+    <section id="experience" class="part" aria-labelledby="experience-h">
+        <h2 id="experience-h">Experience</h2>
+        <Chapters Items="Content.Experience" />
+    </section>
+    <section id="education" class="part" aria-labelledby="education-h">
+        <h2 id="education-h">Education</h2>
+        <Chapters Items="Content.Education" />
+    </section>
+    <section id="skills" class="part" aria-labelledby="skills-h">
+        <h2 id="skills-h">Skills</h2>
+        <dl class="skills">
+            @foreach (var (name, text) in Content.Skills) { <div><dt>@name</dt><dd>@text</dd></div> }
+        </dl>
+    </section>
+</div>
+
+<section id="contact" class="finale" data-look="north" aria-labelledby="contact-h">
+    <address>
+        <h2 id="contact-h">Say hello</h2>
+        @if (Options.Email.Length > 0) { <p class="finale__mail"><a href="@($"mailto:{Options.Email}")">@Options.Email</a></p> }
+        else { <p class="finale__mail"><a href="https://linkedin.com/in/stephan-bredenhann-a67803326">Message me on LinkedIn</a></p> }
+        <dl>
+            @if (Options.SecondEmail.Length > 0) { <div><dt>University email</dt><dd><a href="@($"mailto:{Options.SecondEmail}")">@Options.SecondEmail</a></dd></div> }
+            <div><dt>Phone</dt><dd><a href="tel:+27715660997">+27 71 566 0997</a></dd></div>
+            <div><dt>Address</dt><dd>1233 Burnett Street, Hatfield, Pretoria, South Africa</dd></div>
+        </dl>
+        <p class="finale__later">The same night, facing north three hours later.</p>
+    </address>
+    <canvas class="ridge" data-ridge aria-hidden="true"></canvas>
+    <footer class="finale__foot"><SmallPrint /></footer>
+</section>
+</Shell>
+@code {
+    [Parameter, EditorRequired] public List<Post> Posts { get; set; } = [];
+    Meta _meta = null!;
+
+    protected override void OnParametersSet()
+    {
+        const string about = "Third-year BIT student (Information Science) at the University of Pretoria. Projects, free browser tools, CV and contact details.";
+        _meta = new($"{SiteOptions.Author}, Information Science student and developer in Pretoria", about, "/")
+        {
+            Image = "/og/home.png",
+            Data =
+            [
+                new Dictionary<string, object> { ["@type"] = "WebSite", ["@id"] = $"{Options.Url}/#website", ["url"] = $"{Options.Url}/", ["name"] = SiteOptions.Author, ["description"] = about, ["inLanguage"] = "en-ZA", ["publisher"] = Heads.Me },
+                new Dictionary<string, object>
+                {
+                    ["@type"] = "Person", ["@id"] = $"{Options.Url}/#person", ["name"] = SiteOptions.Author, ["url"] = $"{Options.Url}/", ["jobTitle"] = "BIT (Information Science) student",
+                    ["alumniOf"] = new Dictionary<string, object> { ["@type"] = "CollegeOrUniversity", ["name"] = "University of Pretoria" },
+                    ["address"] = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["addressLocality"] = "Pretoria", ["addressCountry"] = "ZA" },
+                    ["sameAs"] = new[] { "https://github.com/stephanbredenhann", "https://linkedin.com/in/stephan-bredenhann-a67803326" },
+                },
+            ],
+        };
+    }
+}
