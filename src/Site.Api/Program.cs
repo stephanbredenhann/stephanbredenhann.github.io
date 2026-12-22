@@ -25,7 +25,7 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 builder.Services.AddSingleton(sp => SiteOptions.From(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<IHostEnvironment>()));
 builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(sp.GetRequiredService<IConfiguration>().GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is missing")));
 builder.Services.AddDbContextFactory<AppDb>((sp, o) => o.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()).UseSnakeCaseNamingConvention());
-builder.Services.AddSingleton<Sql>().AddSingleton<Live>().AddSingleton<Analytics>().AddSingleton<Posts>().AddSingleton<Reports>().AddSingleton<ShareImage>().AddSingleton<Doorman>()
+builder.Services.AddSingleton<Sql>().AddSingleton<Live>().AddSingleton<Analytics>().AddSingleton<Posts>().AddSingleton<Reports>().AddSingleton<Art>().AddSingleton<ShareImage>().AddSingleton<Doorman>()
     .AddSingleton<WebAssets>().AddSingleton<Head>().AddSingleton<HitLog>().AddSingleton<Demo>()
     .AddSingleton<Access>().AddSingleton<RoadFund>().AddSingleton<Site.Dns>().AddSingleton<Subdomains>().AddSingleton<IResolver, PublicResolver>();
 builder.Services.AddHttpClient();
@@ -72,7 +72,7 @@ else if (app.Environment.IsProduction()) throw new InvalidOperationException("Fo
 app.UseForwardedHeaders(forwarded);
 
 var hits = app.Services.GetRequiredService<HitLog>();
-var asset = new Regex(@"\.(css|js|mjs|json|png|jpe?g|webp|avif|gif|svg|ico|woff2|wasm|map)$", RegexOptions.Compiled);
+var asset = new Regex(@"\.(css|js|mjs|json|png|jpe?g|webp|avif|gif|svg|ico|woff2|wasm|map|art)$", RegexOptions.Compiled);
 app.Use(async (ctx, next) =>
 {
     var began = Stopwatch.GetTimestamp();
@@ -81,7 +81,7 @@ app.Use(async (ctx, next) =>
     headers.XFrameOptions = "SAMEORIGIN";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    headers.ContentSecurityPolicy = Head.Policy;
+    headers.ContentSecurityPolicy = ctx.Request.Path.Value?.StartsWith("/assets/models.worker") == true ? Head.ModelPolicy : Head.Policy;
     headers.CacheControl = "no-cache";
     await next();
     // Pages, documents, feeds, and anything that went wrong. Not stylesheets, not the admin, not your own visits.
@@ -113,7 +113,9 @@ void Cache(StaticFileResponseContext c)
 }
 // Nothing in a folder that starts with a dot, such as the build's own manifest.
 app.UseWhen(ctx => ctx.Request.Path.Value?.Contains("/.") != true, files => files.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = Cache }));
-app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(site.Uploads), RequestPath = "/media", OnPrepareResponse = Cache });
+var types = new FileExtensionContentTypeProvider();
+types.Mappings[".art"] = "application/octet-stream";
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(site.Uploads), RequestPath = "/media", OnPrepareResponse = Cache, ContentTypeProvider = types });
 app.Use(async (ctx, next) =>
 {
     if (ctx.GetEndpoint() is not null) await next(ctx);

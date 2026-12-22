@@ -4,10 +4,13 @@
 <Shell Meta="_meta" HasPosts="true">
 @if (Preview) { <p class="notice">Preview. Only you can see this.</p> }
 <article>
-    <header class="post-head">
+    <header class="@(_art is null ? "post-head" : "post-head post-head--art")">
+        <div>
         <h1>@_title</h1>
         @if (Post.Description.Length > 0) { <p class="post-head__lead">@Post.Description</p> }
         <p class="muted"><time datetime="@Dates.Iso(_at)">@Dates.Long(_at)</time>, <span>@_text.Minutes min read</span>@if (_revised) {<span>. Updated <time datetime="@Dates.Iso(Post.UpdatedAt)">@Dates.Long(Post.UpdatedAt)</time></span>}</p>
+        </div>
+        @if (_art is { } art) { <img class="art" src="@art.Url" data-art="@Post.Art" width="@art.Width" height="@art.Height" alt="" fetchpriority="high"> }
     </header>
     <div class="post-body">
         @if (_text.Toc.Count > 2)
@@ -44,10 +47,12 @@
     bool _revised;
     string _title = "";
     Post[] _next = [];
+    (string Url, string Width, string Height)? _art;
 
     protected override void OnParametersSet()
     {
         _text = Store.Rendered(Post);
+        _art = Art.Flat(Post.Art);
         _at = Post.PublishedAt ?? DateTimeOffset.UtcNow;
         _revised = Post.UpdatedAt - _at > TimeSpan.FromDays(1);
         _title = Post.Title.Length > 0 ? Post.Title : "Untitled";
@@ -58,6 +63,7 @@
         var image = $"/og/{Post.Slug}.png?v={Post.UpdatedAt.ToUnixTimeSeconds()}";
         var (published, modified) = (Dates.Iso(_at), Dates.Iso(Post.UpdatedAt > _at ? Post.UpdatedAt : _at));
         var pictures = new List<string> { Options.Url + image };
+        if (_art is { } top) pictures.Add(Options.Url + top.Url);
         if (_text.FirstImage is { } first && Uri.TryCreate(Options.Uri, first, out var full)) pictures.Add(full.ToString());
         var description = Store.Summary(Post);
         var data = new Dictionary<string, object>

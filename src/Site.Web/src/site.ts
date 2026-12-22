@@ -19,6 +19,9 @@ tint();
 const canvas = document.querySelector<HTMLCanvasElement>('[data-figure]');
 if (canvas) import('./figure/figure').then((m) => m.startFigure(canvas)).catch(() => canvas.remove());
 
+const pieces = document.querySelectorAll<HTMLImageElement>('img[data-art]');
+if (pieces.length) import('./art/show').then((m) => pieces.forEach(m.bring)).catch(() => pieces.forEach((p) => p.classList.add('is-plain')));
+
 // The menu is a full screen on a phone; choosing something closes it.
 document.querySelectorAll<HTMLElement>('#menu a').forEach((a) => a.addEventListener('click', () => { if (a.closest('#menu:popover-open')) a.closest<HTMLElement>('#menu')!.hidePopover(); }));
 

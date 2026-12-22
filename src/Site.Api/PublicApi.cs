@@ -42,7 +42,13 @@ public static class PublicApi
             var title = post?.Title ?? name switch { "home" => SiteOptions.Author, "blog" => $"{SiteOptions.Author} writes things down", _ => Content.Apps.FirstOrDefault(t => t.Slug == name)?.Name };
             if (title is null) return await Missing(ctx);
             ctx.Response.Headers.CacheControl = "public, max-age=86400";
-            return Results.Bytes(images.Make(title), "image/png");
+            return Results.Bytes(images.Make(title, post?.Art), "image/png");
+        });
+        Get("/art/{year}/{name}.png", async (string year, string name, Art art, HttpContext ctx) =>
+        {
+            if (art.Png($"/media/{year}/{name}.art") is not { } png) return await Missing(ctx);
+            ctx.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            return Results.Bytes(png, "image/png");
         });
 
         app.MapMethods("/dns/", Read, async (string? name, Posts posts, Dns dns) =>

@@ -36,9 +36,17 @@ public static partial class PostMarkdown
             if (Unsafe.IsMatch(url)) { link.Url = "#"; continue; }
             if (link.IsImage)
             {
-                firstImage ??= url;
+                var flat = Art.Flat(url);
+                firstImage ??= flat?.Url ?? url;
                 if (!link.Descendants<LiteralInline>().Any(t => t.Content.Length > 0)) missingAlt++;
                 var a = link.GetAttributes();
+                if (flat is { } piece)
+                {
+                    // The page's script puts the living piece in place of its picture.
+                    a.AddClass("art");
+                    a.AddProperty("data-art", url);
+                    link.Url = piece.Url;
+                }
                 if (Sized.Match(url) is { Success: true } size)
                 {
                     a.AddProperty("width", size.Groups[1].Value);

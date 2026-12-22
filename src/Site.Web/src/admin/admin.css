@@ -187,3 +187,21 @@ details.visit { border-top: 1px solid var(--line); }
     .heat__cell { min-height: 11px; }
     main { padding-top: 1.25rem; }
 }
+
+/* ---- character art */
+.piece { display: block; width: 100%; max-height: 100%; object-fit: contain; }
+.top-art { display: grid; gap: .5rem; justify-items: start; }
+.top-art .piece { max-width: 15rem; }
+.maker { width: min(72rem, calc(100vw - 2rem)); max-width: none; height: min(48rem, calc(100vh - 2rem)); max-height: none; padding: 1.2rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); }
+.maker::backdrop { background: rgba(0, 0, 0, .6); }
+.maker[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; }
+.maker__body { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.6rem; min-height: 0; }
+.maker__view { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; min-height: 0; overflow: hidden; }
+.maker__view .piece { width: 100%; height: 100%; }
+.maker .head { justify-content: space-between; }
+.maker .fields { align-content: start; overflow: auto; padding: 2px; }
+.maker input[type='range'] { padding: 0; accent-color: var(--brand); }
+.tick { grid-template-columns: auto 1fr; align-items: start; gap: .6rem; }
+.tick input { width: auto; margin-top: .3rem; accent-color: var(--brand); }
+.tick .muted { display: block; font-size: .85rem; }
+@media (max-width: 50rem) { .maker { height: auto; max-height: calc(100vh - 2rem); overflow: auto; } .maker__body { grid-template-columns: 1fr; } .maker__view { min-height: 40vh; } }

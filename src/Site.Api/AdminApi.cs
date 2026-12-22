@@ -85,7 +85,7 @@ public static partial class AdminApi
 
     static void MapPosts(RouteGroupBuilder api)
     {
-        static object Full(Post p) => new { p.Id, p.Slug, p.Title, p.Description, p.Body, p.Tags, p.Published, p.PublishedAt, p.UpdatedAt };
+        static object Full(Post p) => new { p.Id, p.Slug, p.Title, p.Description, p.Body, p.Tags, p.Art, p.Published, p.PublishedAt, p.UpdatedAt };
 
         api.MapGet("/posts", async (IDbContextFactory<AppDb> dbs, Posts posts) =>
         {
@@ -104,13 +104,21 @@ public static partial class AdminApi
             return await db.Revisions.Where(r => r.PostId == id).OrderByDescending(r => r.Ts).Select(r => new { r.Id, r.Ts, r.Title, r.Body }).ToListAsync();
         });
         api.MapGet("/posts/{id:int}/share", async (int id, Posts posts, ShareImage images) =>
-            await posts.Find(id) is { } p ? Results.Bytes(images.Make(p.Title.Length > 0 ? p.Title : "Untitled"), "image/png") : NoPost);
+            await posts.Find(id) is { } p ? Results.Bytes(images.Make(p.Title.Length > 0 ? p.Title : "Untitled", p.Art), "image/png") : NoPost);
         api.MapGet("/posts/{id:int}/preview", async (int id, Posts posts) =>
             await posts.Find(id) is { } p ? PublicApi.Page<PostPage>(new { Post = p, All = await posts.Live(DateTimeOffset.UtcNow), Preview = true }) : NoPost);
         api.MapPost("/render", (PostPatch p, Posts posts) =>
         {
             var r = posts.Render(p.Body ?? "");
             return new { r.Html, r.Words, r.Minutes, checks = Checks(p.Title ?? "", p.Description ?? "", p.Tags ?? [], r), summary = Posts.Summary(p.Description ?? "", r) };
+        });
+        api.MapPost("/art", async (HttpRequest request, SiteOptions site) =>
+        {
+            if (request.ContentLength is null or > 600_000) return Refuse(413, "This piece is too large");
+            var bytes = new byte[request.ContentLength.Value];
+            await request.Body.ReadExactlyAsync(bytes);
+            if (Art.Name(bytes, Hash(bytes)) is not { } file) return Refuse(415, "This is not a piece of character art");
+            return Results.Ok(new { url = await Store(site, file, bytes) });
         });
         api.MapPost("/media", async (HttpRequest request, SiteOptions site, int? w, int? h) =>
         {
@@ -119,11 +127,7 @@ public static partial class AdminApi
             await request.Body.ReadExactlyAsync(bytes);
             if (ImageType(bytes) is not { } type) return Refuse(415, "Only PNG, JPEG, WebP, GIF and AVIF images can be uploaded");
             var size = w is > 0 and < 20000 && h is > 0 and < 20000 ? $"-{w}x{h}" : "";
-            var year = DateTimeOffset.UtcNow.Year.ToString();
-            var file = $"{Convert.ToHexStringLower(SHA256.HashData(bytes))[..16]}{size}.{type}";
-            Directory.CreateDirectory(Path.Combine(site.Uploads, year));
-            await File.WriteAllBytesAsync(Path.Combine(site.Uploads, year, file), bytes);
-            return Results.Ok(new { url = $"/media/{year}/{file}" });
+            return Results.Ok(new { url = await Store(site, $"{Hash(bytes)}{size}.{type}", bytes) });
         });
         api.MapGet("/posts.zip", async (IDbContextFactory<AppDb> dbs, SiteOptions site) =>
         {
@@ -139,6 +143,7 @@ public static partial class AdminApi
                         title: {JsonSerializer.Serialize(p.Title)}
                         description: {JsonSerializer.Serialize(p.Description)}
                         tags: {JsonSerializer.Serialize(p.Tags)}
+                        art: {JsonSerializer.Serialize(p.Art)}
                         published: {(p.Published ? Dates.Iso(p.PublishedAt!.Value) : "false")}
                         ---
 
@@ -150,6 +155,15 @@ public static partial class AdminApi
             memory.Position = 0;
             return Results.File(memory, "application/zip", "posts.zip");
         });
+    }
+
+    static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes))[..16];
+    static async Task<string> Store(SiteOptions site, string file, byte[] bytes)
+    {
+        var year = DateTimeOffset.UtcNow.Year.ToString();
+        Directory.CreateDirectory(Path.Combine(site.Uploads, year));
+        await File.WriteAllBytesAsync(Path.Combine(site.Uploads, year, file), bytes);
+        return $"/media/{year}/{file}";
     }
 
     static string? ImageType(byte[] b) => b switch

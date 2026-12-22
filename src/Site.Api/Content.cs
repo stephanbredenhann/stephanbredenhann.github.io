@@ -86,7 +86,7 @@ public static class Content
         new("Aug 2026 to Dec 2026", "Software Engineer Intern", "Cirrus Bridge", ["Started on 17 August 2026, during the last semester of my degree. Cirrus Bridge builds custom web, mobile and AI software in South Africa and the Netherlands."]),
         new("Feb 2025 to Nov 2025", "Information Science Department Tutor", "University of Pretoria",
             ["Tutored first-year students in INL 110 and INL 120, helping with coursework and marking assignments."]),
-        new("Mar 2024 to now", "Part-Time Bartender", "Buffelsfontein Beesboerdery",
+        new("Mar 2024 to Nov 2026", "Part-Time Bartender", "Buffelsfontein Beesboerdery",
             ["Teamwork, customer service and working efficiently, balanced with full-time study."]),
         new("2020 to now", "Various Hospitality Roles", "Seasonal and Holiday Staff",
             ["Several hospitality jobs over school and university holidays, which taught me to adapt, communicate and stay calm under pressure."]),
@@ -94,7 +94,7 @@ public static class Content
 
     public static readonly Chapter[] Education =
     [
-        new("2027", "Honours degree", "", ["Following on from my BIT."]),
+        new("2027", "BIT Honours", "University of Pretoria", ["Following on from my BIT."]),
         new("2024 to 2026", "BIT (Information Science)", "University of Pretoria",
             ["First year 76%, second year 71%, third year 77%.", "A degree in IT with a focus on Information Science: IT concepts, programming and systems analysis."],
             [new("University of Pretoria", "https://www.up.ac.za/"), new("School of Information Technology", "https://www.up.ac.za/school-of-information-technology"),

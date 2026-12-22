@@ -7,3 +7,7 @@ three.js: Copyright 2010-2026 three.js authors, MIT License, https://github.com/
 
 The elephant on the homepage is made from a photo by safaritravelplus, CC0 (public domain),
 https://commons.wikimedia.org/wiki/File:Wildlife_Elephant.jpg
+
+The admin runs two models in the browser to make character art, both Apache License 2.0: MODNet
+(https://github.com/ZHKKKe/MODNet) and Depth Anything V2 Small (https://github.com/DepthAnything/Depth-Anything-V2).
+ONNX Runtime Web: Copyright Microsoft Corporation, MIT License, https://github.com/microsoft/onnxruntime

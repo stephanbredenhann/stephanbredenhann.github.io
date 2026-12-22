@@ -282,6 +282,10 @@ namespace Site.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Art")
+                        .HasColumnType("text")
+                        .HasColumnName("art");
+
                     b.Property<string>("Body")
                         .IsRequired()
                         .HasColumnType("text")

@@ -12,6 +12,52 @@ public class BlogTests(SiteApp app) : IClassFixture<SiteApp>
     async Task<Post> Change(Post p, PostPatch patch) => (await Posts.Save(p.Id, patch, Now))!;
 
     [Fact]
+    public async Task A_piece_of_art_shows_on_the_page_in_the_feed_and_when_shared()
+    {
+        var cookie = (await app.Login(SiteApp.Password, "8.8.4.5")).Header("Set-Cookie")!.Split(';')[0];
+        Task<Answer> Upload(byte[] bytes) => app.Ask("/admin/api/art", HttpMethod.Post, content: new ByteArrayContent(bytes), headers: [("Cookie", cookie), ("Origin", app.Base)]);
+        // 30 by 20 cells, a character being two thirds as wide as it is high.
+        var piece = new byte[10 + 30 * 20 * 2];
+        foreach (var (i, v) in ((ushort[])[30, 20, 400, 600, 50]).Index()) BitConverter.TryWriteBytes(piece.AsSpan(i * 2), v);
+        piece.AsSpan(10, 600).Fill(200);
+        Assert.Equal(415, (await Upload(piece[..^1])).Status);
+        Assert.Equal(415, (await Upload(System.Text.Encoding.UTF8.GetBytes("<script>alert(1)</script>"))).Status);
+        Assert.Equal(401, (await app.Ask("/admin/api/art", HttpMethod.Post, content: new ByteArrayContent(piece), headers: ("Origin", app.Base))).Status);
+        var url = (await Upload(piece)).Json.GetProperty("url").GetString()!;
+        Assert.EndsWith("-1200x1200.art", url);
+        Assert.Equal(piece, (await app.Ask(url)).Bytes);
+
+        var now = DateTimeOffset.UtcNow;
+        var posts = app.Get<Posts>();
+        var post = await posts.Create(now);
+        await posts.Save(post.Id, new("With a piece of art", Body: $"Look:\n\n![A square]({url})", Published: true), now);
+        var before = (await app.Ask("/og/with-a-piece-of-art.png")).Bytes;
+        // Only our own pieces can be used, and an empty text takes one away.
+        Assert.Null((await posts.Save(post.Id, new(Art: "https://evil.example/x.art"), now))!.Art);
+        Assert.Equal(url, (await posts.Save(post.Id, new(Art: url), now))!.Art);
+        Assert.Equal(url, (await posts.Save(post.Id, new(Title: "With a piece of art"), now))!.Art);
+
+        var flat = url.Replace("/media/", "/art/").Replace(".art", ".png");
+        var html = await app.Text("/blog/with-a-piece-of-art");
+        Assert.Equal(3, html.Split($"data-art=\"{url}\"").Length);
+        Assert.Contains("alt=\"A square\"", html);
+        Assert.Contains($"{app.Base}{flat}", await app.Text("/blog/feed.xml"));
+        var picture = await app.Ask(flat);
+        Assert.Equal((200, "image/png"), (picture.Status, picture.Header("Content-Type")));
+        Assert.Equal(404, (await app.Ask("/art/2026/0000000000000000-1200x1200.png")).Status);
+        Assert.NotEqual(before, (await app.Ask("/og/with-a-piece-of-art.png")).Bytes);
+        Assert.Null((await posts.Save(post.Id, new(Art: ""), now))!.Art);
+    }
+
+    /// <summary>The worker with the models may fetch them and run them. Everything else keeps the strict policy.</summary>
+    [Fact]
+    public async Task Only_the_model_worker_gets_the_wider_policy()
+    {
+        Assert.Contains("wasm-unsafe-eval", (await app.Ask("/assets/models.worker-xxxxxxxx.js")).Header("Content-Security-Policy"));
+        foreach (var path in (string[])["/", "/admin", "/blog"]) Assert.DoesNotContain("wasm", (await app.Ask(path)).Header("Content-Security-Policy"));
+    }
+
+    [Fact]
     public async Task The_address_follows_the_title_until_the_post_is_public_then_leaves_a_redirect()
     {
         var p = await Write(new(Title: "Héllo, wêreld! It’s me", Body: "Hi"));

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Site;
 
-public sealed record PostPatch(string? Title = null, string? Description = null, string? Body = null, string? Slug = null, string[]? Tags = null, bool? Published = null, DateTimeOffset? PublishedAt = null);
+public sealed record PostPatch(string? Title = null, string? Description = null, string? Body = null, string? Slug = null, string[]? Tags = null, bool? Published = null, DateTimeOffset? PublishedAt = null, string? Art = null);
 
 /// <summary>Posts: storage and publishing rules.</summary>
 public sealed partial class Posts(IDbContextFactory<AppDb> dbs, SiteOptions site)
@@ -54,6 +54,8 @@ public sealed partial class Posts(IDbContextFactory<AppDb> dbs, SiteOptions site
         if (patch.Title is { } t) post.Title = t.Length > 200 ? t[..200] : t;
         post.Description = patch.Description ?? post.Description;
         post.Body = patch.Body ?? post.Body;
+        // An empty text takes it away.
+        if (patch.Art is { } art && (art.Length == 0 || Art.Is(art))) post.Art = art.Length > 0 ? art : null;
         if (patch.Tags is { } tags)
         {
             string[] clean = [.. tags.Select(x => x.Trim().ToLowerInvariant()).Where(x => Slugify(x).Length > 0).Distinct()];

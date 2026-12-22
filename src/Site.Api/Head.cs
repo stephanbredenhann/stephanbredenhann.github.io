@@ -29,6 +29,9 @@ public sealed partial class Head(SiteOptions site, WebAssets assets)
         $"default-src 'self'; script-src 'self' 'sha256-{Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(ThemeScript)))}'; style-src 'self' 'unsafe-inline'; "
         + "img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
 
+    /// <summary>Only for the worker that runs the models behind character art in the admin. The pages themselves stay as strict as ever.</summary>
+    public const string ModelPolicy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co";
+
     public string Render(Meta m)
     {
         var url = site.Url + m.Path;

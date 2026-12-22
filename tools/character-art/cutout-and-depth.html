@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cut-out and depth</title>
+<!-- Open through a local web server (python -m http.server), choose a photo, save the two pictures. Nothing is uploaded. -->
+<input type="file" accept="image/*">
+<p></p>
+<script type="module">
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+const say = (t) => { document.querySelector('p').textContent = t; };
+async function offer(image, name) {
+    const canvas = image.toCanvas(), blob = canvas.convertToBlob ? await canvas.convertToBlob() : await new Promise((r) => canvas.toBlob(r));
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    link.append(Object.assign(new Image(600), { src: link.href }));
+    document.body.append(link);
+}
+document.querySelector('input').onchange = async (e) => {
+    const url = URL.createObjectURL(e.target.files[0]), options = { dtype: 'fp32', device: 'wasm' };
+    say('Depth…');
+    await offer((await (await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', options))(url)).depth, 'depth.png');
+    say('Cut-out…');
+    const cut = await (await pipeline('background-removal', 'Xenova/modnet', options))(url);
+    await offer(Array.isArray(cut) ? cut[0] : cut, 'mask.png');
+    say('Click a picture to save it.');
+};
+</script>

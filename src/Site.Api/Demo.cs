@@ -4,7 +4,7 @@ using Npgsql;
 namespace Site;
 
 /// <summary>`dotnet run -- demo`: the whole site with invented visitors and sample posts, in its own throwaway database.</summary>
-public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access access)
+public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access access, SiteOptions site)
 {
     public static Dictionary<string, string?> Settings(string connection) => new()
     {
@@ -78,7 +78,7 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access ac
         var first = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Assets/demo-post.md"));
         (int Ago, string Title, string Description, string[] Tags, string Body)[] samples =
         [
-            (3, "How this site draws my face with text", "Eleven thousand characters, one photo and a graphics card. How a flat page of code turns into a portrait you can walk around.", ["javascript", "graphics"], first),
+            (3, "How this site draws my face with text", "Nine thousand characters, one photo and a graphics card. How a flat page of code turns into a portrait you can walk around.", ["javascript", "graphics"], first),
             (17, "What building a timetable tool taught me about messy data", "The official export has merged cells, blank days and three spellings of the same venue. Notes from turning it into something you can search.", ["javascript", "data"],
                 "Sample post for the demo.\n\n## The export\n\nEvery class is spread over several lines.\n\n## The parser\n\nIt refuses to guess: a row that does not add up stops the build.\n\n## The result\n\nTry the [timetable builder](/timetable/)."),
             (41, "Removing backgrounds without uploading the photo", "A segmentation model runs well inside a browser tab now. What it costs, and when it is worth it.", ["javascript", "privacy"],
@@ -91,6 +91,13 @@ public sealed class Demo(Posts posts, Analytics analytics, HitLog log, Access ac
             var post = await posts.Create(at);
             post = (await posts.Save(post.Id, new(title, description, body, null, tags, true, at), at))!;
             _posts.Add(($"/blog/{post.Slug}", at));
+            if (ago != 3) continue;
+            // The post about the portrait gets the portrait.
+            var face = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Assets/face.bin"));
+            var name = Art.Name(face, "0123456789abcdef")!;
+            Directory.CreateDirectory(Path.Combine(site.Uploads, "2026"));
+            await File.WriteAllBytesAsync(Path.Combine(site.Uploads, "2026", name), face);
+            await posts.Save(post.Id, new(Art: $"/media/2026/{name}"), at);
         }
         await posts.Save((await posts.Create(_now)).Id, new("Draft: what I would do differently in third year", Body: "Sample draft for the demo."), _now);
     }

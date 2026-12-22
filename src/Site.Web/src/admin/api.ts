@@ -22,7 +22,7 @@ export interface Report {
     };
 }
 export interface PostRow { id: number; slug: string; title: string; published: boolean; publishedAt: string | null; updatedAt: string; live: boolean; words: number }
-export interface Post { id: number; slug: string; title: string; description: string; body: string; tags: string[]; published: boolean; publishedAt: string | null; updatedAt: string }
+export interface Post { id: number; slug: string; title: string; description: string; body: string; tags: string[]; art: string | null; published: boolean; publishedAt: string | null; updatedAt: string }
 
 export const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 

@@ -10,6 +10,8 @@ public class Post
     public string Description { get; set; } = "";
     public string Body { get; set; } = "";
     public string[] Tags { get; set; } = [];
+    /// <summary>A piece of character art for the top of the post, as /media/….art.</summary>
+    public string? Art { get; set; }
     public bool Published { get; set; }
     /// <summary>In the future means the post waits until then.</summary>
     public DateTimeOffset? PublishedAt { get; set; }

@@ -17,6 +17,8 @@ admin.
 - **The portrait is in the share image of every post**, next to its title.
 - **A DNS lookup** at `/dns/`: every record of a domain, and its subdomains from public certificate logs.
 - **Access requests** for the private projects, stored and then mailed through Resend.
+- **Character art in posts.** The admin turns a photo into a figure like the portrait, in the browser. How that works:
+  [tools/character-art](tools/character-art/README.md).
 - **Statistics without cookies or third parties.** What is recorded is described at `/privacy`.
 
 ```
@@ -34,9 +36,11 @@ src/Site.Api/       the server
 src/Site.Web/       everything that runs in the browser, built by Vite into Site.Api/wwwroot
   src/figure/         the figure; shapes.ts has the shapes, face.bin the portrait (shared with the server),
                       elephant.bin the elephant
+  src/art/            character art for posts: photo to grid, and the grid on the page
   src/pulse.ts        page statistics
   src/admin/          the React admin
   public/             files served as they are, including the tools (timetable, radar, bg-remover, qr-maker, benchmark)
+tools/character-art/  how the portrait and the elephant were made
 tests/Site.Tests/   server tests, each class against its own site and database
 deploy/             compose file, Caddy block, deploy, backup and restore scripts
 ```
