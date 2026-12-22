@@ -43,11 +43,11 @@ public static class Content
             "Organisers list their own activities, an administrator approves them, and the programme prints as a PDF. It also sells tickets for the Fiets- en Wyntoer.",
             ["Angular", "TypeScript", ".NET", "C#", "PostgreSQL"],
             [new("Open the app", "https://vakansie.orania.co.za/")]) { Private = ["stephanbredenhann/OB-vakansie-program"] },
-        // Links follow later.
         new("fitness-tracker", "weights", "Fitness Tracker",
             "Your weight, food and training on one page.",
             "I built it for myself and some friends. It works out each day's calorie deficit from what you eat and how you train, runs you through workout plans you can share, and pulls in activities from Strava.",
-            ["Angular", "TypeScript", ".NET", "C#", "SQLite"], []),
+            ["Angular", "TypeScript", ".NET", "C#", "SQLite"],
+            [new("Open the app", "https://fitness.stephanbredenhann.dev/")]) { Private = ["stephanbredenhann/fitness-tracker"] },
         new("flight-tracker", "radar", "ADS‑B Flight Tracker (South Africa)",
             "Every aircraft over South Africa, live on a map.",
             "It uses public ADS-B data. Positions come from the airplanes.live API and photos of each plane from planespotters.net.",
