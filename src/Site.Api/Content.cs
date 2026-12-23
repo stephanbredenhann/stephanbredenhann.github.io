@@ -100,8 +100,8 @@ public static class Content
     public static readonly Chapter[] Education =
     [
         new("2027", "BIT Honours", "University of Pretoria", ["Following on from my BIT."]),
-        new("2024 to 2026", "BIT (Information Science)", "University of Pretoria",
-            ["First year 76%, second year 71%, third year 77%.", "A degree in IT with a focus on Information Science: IT concepts, programming and systems analysis."],
+        new("2024 to 2026", "BIT (Information Systems)", "University of Pretoria",
+            ["First year 76%, second year 71%, third year 77%.", "A degree in IT, with all electives in Information Systems: IT concepts, programming and systems analysis."],
             [new("University of Pretoria", "https://www.up.ac.za/"), new("School of Information Technology", "https://www.up.ac.za/school-of-information-technology"),
                 new("Programme Yearbook", "https://www.up.ac.za/yearbooks/2024/EBIT-faculty/UD-programmes/view/12133300")]),
         new("2022", "IEB National Senior Certificate", "Independent Examinations Board (IEB)", ["81% average, with 3 distinctions."]),
