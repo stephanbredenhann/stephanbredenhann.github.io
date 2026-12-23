@@ -105,7 +105,7 @@ app.UseRateLimiter();
 
 const string forever = "public, max-age=31536000, immutable";
 var hashed = new Regex(@"^/(assets/.+-[\w-]{8}\.\w+|radar/.+-[A-Z0-9]{8}\.\w+)$", RegexOptions.Compiled);
-var picture = new Regex(@"\.(png|ico|svg|webp)$", RegexOptions.Compiled);
+var picture = new Regex(@"\.(png|ico|svg|webp|webm|mp4|bin)$", RegexOptions.Compiled);
 void Cache(StaticFileResponseContext c)
 {
     var path = c.Context.Request.Path.Value!;

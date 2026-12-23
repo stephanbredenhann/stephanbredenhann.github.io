@@ -19,7 +19,7 @@ export interface Cloud {
     /** Movement of its own: the radar's sweep, a voice, runners on a ridge, or loose parts that swing this far. */
     sweep?: number; wave?: number; run?: number; sway?: V;
 }
-export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'weights' | 'away';
+export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'weights' | 'radio' | 'away';
 /** The elephant is read from a file, the others are worked out. */
 export type Drawn = Exclude<Shape, 'elephant'>;
 
@@ -358,12 +358,101 @@ const weights = (n: number) => shape(n, { pitch: .3, yaw: -.72 }, (pen) => {
     }
 });
 
+/** A radio for model aircraft, in the shape of a RadioMaster TX16S: two sticks that move, a colour screen, switches along the top. */
+const radio = (n: number) => shape(n, { pitch: .34, yaw: -.42, sway: [.04, .022, 0] }, (pen) => {
+    const s = pen.step, D = .11, top = .235, low = -.265, F = D / 2;
+    /** Half the width of the case at a height: straight at the top, drawn in towards the grips, round at the corners. */
+    const half = (y: number) => {
+        const t = Math.max(0, (.03 - y) / .295), w = .455 - .175 * t * t * (3 - 2 * t), c = y > 0 ? .075 : .1, d = y > 0 ? top - y : y - low;
+        return d < c ? w - c + Math.sqrt(Math.max(0, c * c - (c - d) ** 2)) : w;
+    };
+    const G = { x: .285, y: .075, r: .108 }, screen = { x: 0, y: -.118, w: .335, h: .2 };
+    /** A round rod between two points. */
+    const rod = (a: V, b: V, r: number, tone: number, cap = true) => {
+        const d: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(...d), z: V = [d[0] / long, d[1] / long, d[2] / long];
+        const u0: V = Math.abs(z[1]) < .9 ? [z[2], 0, -z[0]] : [1, 0, 0], l = Math.hypot(...u0), u: V = [u0[0] / l, u0[1] / l, u0[2] / l];
+        const v: V = [z[1] * u[2] - z[2] * u[1], z[2] * u[0] - z[0] * u[2], z[0] * u[1] - z[1] * u[0]];
+        const around = Math.max(5, Math.round(2 * Math.PI * r / (s * NARROW))), rows = Math.max(1, Math.round(long / s));
+        for (let i = 0; i < around; i++) {
+            const c = Math.cos(i / around * 6.2832), q = Math.sin(i / around * 6.2832), m: V = [u[0] * c + v[0] * q, u[1] * c + v[1] * q, u[2] * c + v[2] * q];
+            if (pen.turned(m)[2] < -.3) continue;
+            for (let k = 0; k < rows; k++) { const t = (k + .5) / rows; pen.dot([a[0] + d[0] * t + m[0] * r, a[1] + d[1] * t + m[1] * r, a[2] + d[2] * t + m[2] * r], tone, m); }
+        }
+        if (cap && pen.turned(z)[2] > -.3) for (let q = r - s * .4; q > 0; q -= s * .8) for (let i = 0, k = Math.max(3, Math.round(6.2832 * q / (s * NARROW))); i < k; i++) {
+            const c = Math.cos(i / k * 6.2832) * q, e = Math.sin(i / k * 6.2832) * q;
+            pen.dot([b[0] + u[0] * c + v[0] * e, b[1] + u[1] * c + v[1] * e, b[2] + u[2] * c + v[2] * e], tone, z);
+        }
+    };
+
+    // The front, with everything flat that is on it.
+    for (let y = top - s / 2; y > low; y -= s) for (let x = -half(y); x < half(y); x += s * NARROW) {
+        const sx = (x - screen.x) / screen.w * 2, sy = (y - screen.y) / screen.h * 2;
+        const gx = Math.abs(x) - G.x, g = Math.hypot(gx, y - G.y);
+        if (Math.abs(sx) < 1.1 && Math.abs(sy) < 1.14) {
+            const lit = Math.abs(sx) < 1 && Math.abs(sy) < 1;
+            // What it shows: a bar on top, the model's name and picture, and two timers.
+            const bar = sy > .74, left = sx < -.06 && sx > -.92 && sy < .55 && sy > -.84, right = sx > .1 && sx < .92 && ((sy < .55 && sy > .02) || (sy < -.18 && sy > -.84));
+            pen.dot([x, y, F + .004], !lit ? .07 : bar || left || right ? 1 : .22, lit ? [0, 0, 0] : [0, 0, 1]);
+        } else if (g < G.r) {
+            // A bright rim round a dark dish.
+            pen.dot([x, y, F + (g > G.r * .82 ? .012 : -.02 * (1 - g / G.r))], g > G.r * .82 ? 1 : .16, [0, 0, 1]);
+        } else {
+            const trim = (Math.abs(gx) < .075 && Math.abs(y - G.y + .137) < .011) || (Math.abs(gx + .137) < .009 && Math.abs(y - G.y) < .07);
+            const key = Math.abs(Math.abs(x) - .208) < .018 && [-.065, -.12, -.175].some((k) => Math.abs(y - k) < .015);
+            const six = Math.abs(y - .035) < .012 && Math.abs(x) < .118 && Math.abs(x / .04 - Math.round(x / .04)) < .33;
+            pen.dot([x, y, F + (key || six ? .012 : 0)], key || six ? 1 : trim ? .95 : .4, [0, 0, 1]);
+        }
+    }
+    // The edge all the way round.
+    const edge: [number, number][] = [];
+    for (let y = low; y <= top; y += .002) edge.push([half(y), y]);
+    for (const sign of [1, -1]) {
+        let run = 0;
+        for (let i = 1; i < edge.length; i++) {
+            const [x0, y0] = edge[i - 1], [x1, y1] = edge[i], l = Math.hypot(x1 - x0, y1 - y0);
+            run += l;
+            if (run < s) continue;
+            run = 0;
+            const m: V = [sign * (y1 - y0) / l, -(x1 - x0) / l, 0];
+            if (pen.turned(m)[2] > -.3) for (let z = -F; z < F; z += s * NARROW) pen.dot([sign * x1, y1, z], .75, m);
+        }
+    }
+    pen.plate([0, top, 0], [1, 0, 0], .76, [0, 0, 1], D, [0, 1, 0], .6);
+
+    // The sticks lean the way a hovering pilot's thumbs do; their tips move furthest.
+    for (const [side, dx, dy] of [[-1, .012, -.02], [1, -.016, .018]]) {
+        const foot: V = [side * G.x, G.y, F - .01], long = .17, tip: V = [foot[0] + dx, foot[1] + dy, foot[2] + long];
+        pen.loose = ([, , z]) => Math.max(0, Math.min(1, (z - foot[2]) / long));
+        rod(foot, tip, .012, .9, false);
+        rod([foot[0] + dx * .72, foot[1] + dy * .72, foot[2] + long * .72], tip, .021, 1);
+        pen.loose = () => 0;
+        for (let a = .25; a < 1.5; a += s / .036) for (let b = 0; b < 6.283; b += s * NARROW / (.036 * Math.sin(a))) {
+            const m: V = [Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), Math.cos(a)];
+            pen.dot([foot[0] + m[0] * .036, foot[1] + m[1] * .036, foot[2] - .012 + m[2] * .036], .7, m);
+        }
+    }
+    // Four switches on each shoulder, two knobs between them, the handle and the aerial.
+    [[.4, .02, .05], [.335, .05, .015], [.27, -.01, .055], [.205, .045, .03]].forEach(([x, lean, out], i) => {
+        for (const side of [-1, 1]) {
+            const flip = (i + (side > 0 ? 1 : 0)) % 2 ? 1 : -.6;
+            rod([side * x, top - .012, .012], [side * x, top + .012, .012], .019, .75);
+            rod([side * x, top + .01, .012], [side * (x + lean * .2), top + .072, .012 + out * flip], .0095, 1);
+        }
+    });
+    for (const side of [-1, 1]) rod([side * .125, .165, F], [side * .125, .165, F + .035], .027, 1);
+    rod([0, .125, F], [0, .125, F + .012], .026, 1);
+    const arch: V[] = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * i / 12; return [-Math.cos(a) * .13, top + Math.sin(a) ** .45 * .055, -.03]; });
+    for (let i = 1; i < arch.length; i++) rod(arch[i - 1], arch[i], .012, .85, false);
+    rod([.05, top, -.045], [.05, top + .1, -.045], .017, .8);
+    rod([.05, top + .1, -.045], [.11, top + .27, -.06], .013, 1);
+});
+
 export function makeShape(name: Drawn, face: Cloud): Cloud {
     const n = face.place.length / 4;
     switch (name) {
         case 'face': return face;
         case 'cutout': return cutout(face);
         case 'away': return away(face);
-        default: return { road, radar, voice, board, week, code, race, month, signs, weights }[name](n);
+        default: return { road, radar, voice, board, week, code, race, month, signs, weights, radio }[name](n);
     }
 }

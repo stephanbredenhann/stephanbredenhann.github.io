@@ -27,7 +27,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     [Fact]
     public async Task Every_public_page_answers()
     {
-        foreach (var path in (string[])["/", "/blog", "/privacy", "/timetable/", "/radar/", "/radar/some/plane", "/bg-remover/", "/qr-maker/", "/benchmark/", "/dns/", "/google42817b8db08f3587.html",
+        foreach (var path in (string[])["/", "/blog", "/privacy", "/timetable/", "/radar/", "/radar/some/plane", "/bg-remover/", "/qr-maker/", "/benchmark/", "/dns/", "/heli-sim/", "/google42817b8db08f3587.html",
             "/Stephan-Bredenhann-CV.pdf", "/og/home.png", "/og/radar.png", "/robots.txt", "/sitemap.xml", "/blog/feed.xml", "/admin", "/healthz"])
             Assert.True((await app.Ask(path)).Status == 200, path);
     }
@@ -49,11 +49,28 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
         Assert.Contains("immutable", (await app.Ask(files.First(f => f.EndsWith(".css")))).Header("Cache-Control"));
     }
 
+    [Fact]
+    public async Task Heli_Sim_has_its_own_page_with_files_that_exist()
+    {
+        var html = await app.Text("/heli-sim/");
+        foreach (var part in (string[])["<title>", "rel=\"canonical\"", "name=\"description\"", "\"SoftwareApplication\"", "name=\"viewport\""])
+            Assert.True(html.Split(part).Length == 2, $"{part} appears {html.Split(part).Length - 1} times");
+        var files = Regex.Matches(html, "[\" ](/(?:assets|heli-sim)/[^\"\\s]+)").Select(m => m.Groups[1].Value).Append("/heli-sim/heli.bin").Append("/heli-sim/paint.webp").Distinct().ToList();
+        Assert.True(files.Count > 25);
+        foreach (var file in files) Assert.True((await app.Ask(file)).Status == 200, file);
+        // The big files stay on GitHub, all four from the same release.
+        Assert.Equal(4, Regex.Count(html, "href=\"https://github.com/stephanbredenhann/heli-sim/releases/download/v[\\d.]+/[^\"]+\" download"));
+        var home = await app.Text("/");
+        Assert.Contains("href=\"/heli-sim/\"", home);
+        Assert.Contains("href=\"https://github.com/stephanbredenhann/heli-sim\"", home);
+        Assert.Contains("/heli-sim/</loc>", await app.Text("/sitemap.xml"));
+    }
+
     /// <summary>A standing wish: the town is not named anywhere a visitor can read it. Addresses of the projects still have it.</summary>
     [Fact]
     public async Task The_town_is_never_named()
     {
-        foreach (var path in (string[])["/", "/privacy", "/dns/", "/sitemap.xml", "/blog"])
+        foreach (var path in (string[])["/", "/privacy", "/dns/", "/heli-sim/", "/sitemap.xml", "/blog"])
         {
             var text = Regex.Replace(await app.Text(path), "https?://[^\"'<\\s]+", "");
             Assert.False(text.Contains("orania", StringComparison.OrdinalIgnoreCase), path);

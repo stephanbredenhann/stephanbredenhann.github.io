@@ -1,0 +1,173 @@
+@* The home of Heli Sim: a site of its own, so it has its own frame, look and script. The files to download are on GitHub. *@
+@inject Head Heads
+@inject SiteOptions Options
+@inject WebAssets Built
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+@((MarkupString)Heads.Render(_meta))
+<meta name="theme-color" content="#b9dcff">
+<link rel="icon" href="/heli-sim/icon.svg" type="image/svg+xml">
+@((MarkupString)(Built.Tags("src/heli/heli.ts") + Built.Tags("src/pulse.ts")))
+</head>
+<body>
+<a class="skip" href="#download">Skip to the downloads</a>
+<header class="top">
+    <a href="/">By Stephan Bredenhann</a>
+    <nav aria-label="Heli Sim"><a href="#look">Look</a><a href="#fleet">Aircraft</a><a href="#setup">Radio</a><a href="@Source">Source code</a><a class="top__get" href="#download">Download</a></nav>
+</header>
+<main>
+<section class="hero" id="fly" aria-labelledby="name">
+    <h1 id="name">Heli Sim</h1>
+    <svg class="hero__land" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#a5e3c0" d="M0 96C240 20 460 34 720 92s470 62 720-14v222H0z" /><path fill="#c3f0d2" d="M0 158c260-58 520-46 780 2s440 40 660-22v162H0z" /></svg>
+    <canvas class="hero__sky" aria-hidden="true"></canvas>
+    <img class="hero__still" src="/heli-sim/trex700.webp" width="948" height="212" alt="" hidden>
+    <div class="hero__say">
+        <p>Learn to fly model helicopters and racing drones on your computer. Crash all you want.</p>
+        <p class="hero__go"><a class="pill" href="#download" data-get>Download it free</a></p>
+        <p class="hero__small" data-get-note>Version @Version for Windows and Linux</p>
+    </div>
+    <div class="stick stick--left" tabindex="0" role="group" aria-label="Left stick: up and down, and turning. Use W, S, A and D."><i></i><span aria-hidden="true"><kbd>W</kbd><kbd>S</kbd> up, down<br><kbd>A</kbd><kbd>D</kbd> turn</span></div>
+    <div class="stick stick--right" tabindex="0" role="group" aria-label="Right stick: tilts the helicopter. Use the arrow keys."><i></i><span aria-hidden="true"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><br>tilt</span></div>
+    <p class="hero__score" aria-live="polite">Grab a stick. Go on, crash it.</p>
+</section>
+
+<section class="look" id="look" data-time="golden" aria-labelledby="look-h">
+    <h2 id="look-h">Pick your weather</h2>
+    <div class="look__view">
+        @foreach (var (id, name, alt) in Skies)
+        {
+            <img data-sky="@id" class="@(id == "golden" ? "on" : null)" src="/heli-sim/@(id).webp" srcset="/heli-sim/@(id)-800.webp 800w, /heli-sim/@(id).webp 1600w" sizes="(min-width: 1300px) 1200px, 94vw" width="1600" height="900" loading="lazy" decoding="async" alt="@alt">
+        }
+    </div>
+    <div class="look__pick" role="group" aria-label="Time of day">
+        @foreach (var (id, name, _) in Skies) { <button type="button" data-pick="@id" aria-pressed="@(id == "golden" ? "true" : "false")">@name</button> }
+    </div>
+    <p>These are real pictures from the sim at its highest graphics level. There are four lighter ones for older computers, and it can pick one for you.</p>
+</section>
+
+<section class="fleet" id="fleet" aria-labelledby="fleet-h">
+    <div class="fleet__top"><h2 id="fleet-h">Eight to wreck, drawn to scale</h2><p>Small ones are nervous. Big ones are calm. Start with the 700.</p></div>
+    <ol>
+        @foreach (var a in Fleet)
+        {
+            <li style="--tint:@a.Tint">
+                <h3>@a.Name</h3>
+                <p>@a.Feel</p>
+                <p class="fleet__size">@a.Size</p>
+                <img src="/heli-sim/@(a.File).webp" width="@a.W" height="@a.H" style="--w:@(a.Metres)" loading="lazy" decoding="async" alt="@a.Name seen from the side">
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="fpv" id="fpv" aria-labelledby="fpv-h">
+    <div class="fpv__say">
+        <h2 id="fpv-h">Put the goggles on</h2>
+        <p>Race a drone through twelve gates, two of them inside an unfinished building.</p>
+        <p>You see what a real pilot sees over an analog video link. Fly behind concrete and the picture turns to snow.</p>
+        <p>An autopilot can show you the way round first.</p>
+    </div>
+    <div class="fpv__screen">
+        <video poster="/heli-sim/fpv.webp" width="960" height="540" muted loop playsinline preload="none" aria-label="View from a racing drone flying through the course, with static on the picture"><source src="/heli-sim/fpv.webm" type="video/webm"><source src="/heli-sim/fpv.mp4" type="video/mp4"></video>
+        <button type="button" data-film>Play</button>
+    </div>
+</section>
+
+<section class="setup" id="setup" aria-labelledby="setup-h">
+    <div class="setup__top">
+        <h2 id="setup-h">Bring your own radio</h2>
+        <p>Plug in a RadioMaster or another EdgeTX radio over USB and the sim walks you through setting it up. No radio? The keyboard works too.</p>
+        <p class="note">I haven't tried it with a real radio yet. If you do, <a href="@($"{Source}/issues")">tell me how it went</a>.</p>
+    </div>
+    <figure class="setup__radio"><img src="/heli-sim/transmitter.webp" width="1400" height="788" loading="lazy" decoding="async" alt="The simulated radio, with two sticks, eight switches and the model setup page on its screen"><figcaption>There is a whole radio inside the sim. Set up models, mixes, curves and switches, or import a copy of your own model.</figcaption></figure>
+    <figure><img src="/heli-sim/workshop.webp" width="1400" height="788" loading="lazy" decoding="async" alt="The workshop page, with choices for the battery, motor, blades, servos and paint of a T-Rex 600"><figcaption>In the workshop you swap batteries, motors, blades and paint, and feel the difference.</figcaption></figure>
+    <figure><img src="/heli-sim/betaflight.webp" width="1400" height="788" loading="lazy" decoding="async" alt="The drone's flight controller page, with PID values and a graph of a simulated roll"><figcaption>Tune a drone in a layout you know from Betaflight. The graph shows what each change does.</figcaption></figure>
+    <div class="setup__fail"><h3>Let something break</h3><p>Lose the motor, the tail, a servo or the signal, by surprise or when you press <kbd>F</kbd>. Then try to land it.</p></div>
+</section>
+
+<section class="get" id="download" aria-labelledby="get-h">
+    <h2 id="get-h">Download</h2>
+    <p class="get__lead">Version @Version. It's free, and there's no account.</p>
+    <ul>
+        @foreach (var f in Files)
+        {
+            <li data-os="@f.Os">
+                <h3>@f.For</h3>
+                <a class="pill" href="@($"{Release}/{f.File}")" download aria-label="Download for @f.For, @f.Mb MB">Download, @f.Mb MB</a>
+                @if (f.Command is null) { <p>@f.How</p> }
+                else { <p>@f.How</p><div class="get__run"><code>@f.Command</code><button type="button" data-copy="@f.Command">Copy</button></div> }
+            </li>
+        }
+    </ul>
+    <div class="get__know">
+        <h3>Before you install</h3>
+        <ul>
+            <li>This is the first version. On Windows it has only been tested through Wine, not on a real Windows PC yet.</li>
+            <li>Windows may warn you, because the installer isn't signed. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
+            <li>To check a file, compare it with <a href="@($"{Release}/SHA256SUMS")">the checksums</a>.</li>
+        </ul>
+    </div>
+</section>
+</main>
+<footer class="end">
+    <p>Made by <a href="/">Stephan Bredenhann</a>. <a href="@Source">Source code</a>, <a href="@($"{Source}#readme")">manual</a> and <a href="@($"{Source}/issues")">problems</a> are on GitHub. <a href="/privacy">Privacy</a>.</p>
+    <p>Not made or approved by Align, RadioMaster, EdgeTX, Betaflight or any other brand named here. The simulated radio follows <a href="https://github.com/EdgeTX/edgetx">EdgeTX</a> code, licensed under GPLv2.</p>
+</footer>
+</body>
+</html>
+@code {
+    // For a new release: change these, and the files below.
+    const string Version = "0.1", Source = "https://github.com/stephanbredenhann/heli-sim", Release = $"{Source}/releases/download/v0.1";
+
+    sealed record Download(string Os, string For, string File, int Mb, string How, string? Command = null);
+    static readonly Download[] Files =
+    [
+        new("windows", "Windows 10 and 11", "HeliSim-0.1.0-Windows-Setup.exe", 147, "Open it and follow the steps. You don't need an administrator password."),
+        new("linux", "Debian, Ubuntu, Mint, Pop!_OS", "heli-sim_0.1.0_amd64.deb", 149, "Then, in the folder you saved it to:", "sudo apt install ./heli-sim_0.1.0_amd64.deb"),
+        new("linux", "Arch, Omarchy, Manjaro", "heli-sim-0.1.0-1-x86_64.pkg.tar.zst", 166, "Then, in the folder you saved it to:", "sudo pacman -U heli-sim-0.1.0-1-x86_64.pkg.tar.zst"),
+        new("linux", "Fedora, openSUSE, other Linux", "heli-sim-0.1.0-linux-x86_64.tar.gz", 167, "Unpack it, then run this inside the new folder:", "./install.sh"),
+    ];
+
+    static readonly (string Id, string Name, string Alt)[] Skies =
+    [
+        ("midday", "Midday", "A T-Rex 700 hovering over a flying field at midday"), ("afternoon", "Afternoon", "The same helicopter in warm afternoon light"),
+        ("golden", "Golden hour", "The same helicopter at golden hour, with haze between the trees"), ("sunset", "Sunset", "The same helicopter under a cloudy sky at sunset"),
+        ("overcast", "Overcast", "The same helicopter on a grey day"), ("night", "Night", "The same helicopter at night, with blue and orange rings of light in its blades"),
+    ];
+
+    // Metres is the width of the picture at the aircraft's own scale: pixels divided by 520 (helicopters) or 900 (drones) a metre.
+    sealed record Craft(string File, string Name, string Feel, string Size, string Tint, int W, int H, string Metres);
+    static readonly Craft[] Fleet =
+    [
+        new("quad180", "Racer 180", "Small enough for the narrow gaps.", "0.36 kg, 4 inch props", "#d9cbff", 257, 135, ".286"),
+        new("quad250", "Racer 250", "Carries its speed and shrugs off wind.", "0.56 kg, 5 or 6 inch props", "#f3c6fb", 328, 146, ".364"),
+        new("trex250", "T-Rex 250", "Nervous, and pushed about by every gust.", "0.34 kg, 0.46 m rotor", "#ffc4dc", 316, 99, ".608"),
+        new("trex450", "T-Rex 450", "Small and quick.", "0.82 kg, 0.71 m rotor", "#ffcdb8", 447, 129, ".860"),
+        new("trex500", "T-Rex 500", "Quick, but steadier in wind.", "2.0 kg, 1.05 m rotor", "#ffe19c", 660, 164, "1.269"),
+        new("trex600", "T-Rex 600", "Climbs hard, with a crisp tail.", "3.9 kg, 1.35 m rotor", "#e6f0a3", 829, 196, "1.594"),
+        new("trex700", "T-Rex 700", "Large, smooth and stable. The one to learn on.", "4.9 kg, 1.58 m rotor", "#bdf0cf", 948, 212, "1.823"),
+        new("trex800", "T-Rex 800", "The slowest and smoothest of them all.", "5.3 kg, 1.74 m rotor", "#b5e9f0", 1055, 236, "2.029"),
+    ];
+
+    Meta _meta = null!;
+    protected override void OnParametersSet()
+    {
+        var tool = Content.Apps.First(t => t.Slug == "heli-sim");
+        _meta = new(tool.Title, tool.Description, tool.Path)
+        {
+            Image = "/heli-sim/share.png",
+            Data =
+            [
+                new Dictionary<string, object>
+                {
+                    ["@type"] = "SoftwareApplication", ["@id"] = $"{Options.Url}{tool.Path}#app", ["name"] = tool.Name, ["url"] = Options.Url + tool.Path, ["description"] = tool.Description,
+                    ["applicationCategory"] = tool.Category, ["operatingSystem"] = "Windows 10, Windows 11, Linux", ["softwareVersion"] = Version, ["downloadUrl"] = $"{Options.Url}{tool.Path}#download",
+                    ["screenshot"] = $"{Options.Url}/heli-sim/golden.webp", ["isAccessibleForFree"] = true,
+                    ["offers"] = new Dictionary<string, object> { ["@type"] = "Offer", ["price"] = "0", ["priceCurrency"] = "ZAR" }, ["author"] = Heads.Writer,
+                },
+                Heads.Crumbs(("Home", "/"), (tool.Name, tool.Path)),
+            ],
+        };
+    }
+}

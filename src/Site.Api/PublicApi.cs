@@ -73,6 +73,8 @@ public static class PublicApi
                 : Page<AccessPage>(new { HasPosts = (await posts.Live(DateTimeOffset.UtcNow)).Count > 0, Project = project, Result = result, Email = form["email"].ToString(), GitHub = form["github"].ToString(), Why = form["why"].ToString() }, status);
         }).RequireRateLimiting("access");
 
+        Get("/heli-sim/", () => Page<HeliPage>());
+
         foreach (var tool in Content.Apps.Where(t => !t.Rendered))
         {
             IResult Open(Head head, IWebHostEnvironment env, HttpContext ctx)

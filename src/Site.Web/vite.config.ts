@@ -8,7 +8,7 @@ export default defineConfig({
         outDir: '../Site.Api/wwwroot',
         emptyOutDir: true,
         manifest: true,
-        rollupOptions: { input: ['src/site.ts', 'src/pulse.ts', 'src/admin/main.tsx'] },
+        rollupOptions: { input: ['src/site.ts', 'src/pulse.ts', 'src/heli/heli.ts', 'src/admin/main.tsx'] },
     },
     test: { include: ['src/**/*.test.ts'] },
 });
