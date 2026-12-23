@@ -89,7 +89,8 @@ The image is built on your own computer and sent over ssh, so the VPS needs neit
 3. Point the domain at the VPS: one `A` record for the domain, and `www` as a `CNAME` to the domain. No `AAAA` records.
 4. On the VPS, run `~/website/deploy/go-live.sh`. It checks the DNS records, adds `deploy/Caddyfile.snippet` to Caddy and
    waits for the certificates.
-5. In the GitHub repo settings, remove the custom domain and switch Pages off. Then merge.
+5. Merge. Leave GitHub Pages and its custom domain switched on, and keep `CNAME`: GitHub then forwards the old
+   `stephanbredenhann.github.io` address here for good, and links to it keep counting for this site in Google.
 6. In Google Search Console, submit `/sitemap.xml` again. The verification file is still served.
 7. Add the nightly backup from `deploy/backup.sh` to cron, and copy the files off the server now and then.
 

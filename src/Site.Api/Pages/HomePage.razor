@@ -76,9 +76,11 @@
             Data =
             [
                 new Dictionary<string, object> { ["@type"] = "WebSite", ["@id"] = $"{Options.Url}/#website", ["url"] = $"{Options.Url}/", ["name"] = SiteOptions.Author, ["description"] = about, ["inLanguage"] = "en-ZA", ["publisher"] = Heads.Me },
+                // Tells Google that this page is about one person, not just a page with a name on it.
+                new Dictionary<string, object> { ["@type"] = "ProfilePage", ["@id"] = $"{Options.Url}/#page", ["url"] = $"{Options.Url}/", ["name"] = $"{SiteOptions.Author}, software engineer in Pretoria", ["isPartOf"] = new Dictionary<string, object> { ["@id"] = $"{Options.Url}/#website" }, ["mainEntity"] = Heads.Me },
                 new Dictionary<string, object>
                 {
-                    ["@type"] = "Person", ["@id"] = $"{Options.Url}/#person", ["name"] = SiteOptions.Author, ["url"] = $"{Options.Url}/", ["jobTitle"] = "Junior Software Engineer",
+                    ["@type"] = "Person", ["@id"] = $"{Options.Url}/#person", ["name"] = SiteOptions.Author, ["url"] = $"{Options.Url}/", ["jobTitle"] = "Junior Software Engineer", ["description"] = about, ["image"] = $"{Options.Url}/og/home.png",
                     ["worksFor"] = new Dictionary<string, object> { ["@type"] = "Organization", ["name"] = "Cirrus Bridge", ["url"] = "https://cirrusbridge.com/" },
                     ["alumniOf"] = new Dictionary<string, object> { ["@type"] = "CollegeOrUniversity", ["name"] = "University of Pretoria" },
                     ["address"] = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["addressLocality"] = "Pretoria", ["addressCountry"] = "ZA" },

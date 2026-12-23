@@ -126,6 +126,9 @@ public static class PublicApi
     public static string? Canonical(string path)
     {
         if (path.EndsWith("/index.html")) return path[..^10];
+        // The share image of the old site, still in link previews and image search, and the icon that browsers and crawlers guess at.
+        if (path == "/preview.png") return "/og/home.png";
+        if (path == "/favicon.ico") return "/icon.png";
         if (Content.Apps.Any(t => t.Path == path + "/")) return path + "/";
         return path.EndsWith('/') && (path.StartsWith("/blog/") || path is "/privacy/" or "/admin/") ? path.TrimEnd('/') : null;
     }

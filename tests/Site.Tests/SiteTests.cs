@@ -17,7 +17,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     }
 
     [Theory]
-    [InlineData("/index.html", "/"), InlineData("/timetable", "/timetable/"), InlineData("/timetable/index.html", "/timetable/"), InlineData("/blog/index.html", "/blog/"), InlineData("/privacy/", "/privacy")]
+    [InlineData("/index.html", "/"), InlineData("/preview.png", "/og/home.png"), InlineData("/favicon.ico", "/icon.png"), InlineData("/timetable", "/timetable/"), InlineData("/timetable/index.html", "/timetable/"), InlineData("/blog/index.html", "/blog/"), InlineData("/privacy/", "/privacy")]
     public async Task One_address_per_page(string from, string to)
     {
         var r = await app.Ask(from);
