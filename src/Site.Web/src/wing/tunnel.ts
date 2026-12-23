@@ -46,12 +46,15 @@ export function startTunnel(lib: Library, first: Foil) {
         read = lib.analyze(foil, alpha, re);
         const wind = air.wind(alpha, read.cl), [wx, wy, wg] = wind.mix;
 
-        const picture = new ImageData(cells.nx, cells.ny), b = cells.basis;
+        const picture = new ImageData(cells.nx, cells.ny), dots = picture.data, b = cells.basis;
         for (let j = 0; j < cells.ny; j++) for (let i = 0; i < cells.nx; i++) {
             const k = (j * cells.nx + i) * 6, u = b[k] * wx + b[k + 2] * wy + b[k + 4] * wg, v = b[k + 1] * wx + b[k + 3] * wy + b[k + 5] * wg, cp = 1 - u * u - v * v;
             const to = ((cells.ny - 1 - j) * cells.nx + i) * 4;
-            picture.data.set(cp < 0 ? [226, 120, 50] : [52, 138, 104], to);
-            picture.data[to + 3] = 255 * Math.min(.85, Math.min(1, Math.abs(cp) / 1.6) ** .8);
+            const warm = cp < 0;
+            dots[to] = warm ? 226 : 52;
+            dots[to + 1] = warm ? 120 : 138;
+            dots[to + 2] = warm ? 50 : 104;
+            dots[to + 3] = 255 * Math.min(.85, Math.min(1, Math.abs(cp) / 1.6) ** .8);
         }
         map.width = cells.nx;
         map.height = cells.ny;

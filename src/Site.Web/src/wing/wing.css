@@ -102,7 +102,7 @@ input[type=range]::-moz-range-thumb { width: 1.2rem; height: 1.2rem; border-radi
 .get > ul .btn { text-align: center; }
 .run { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .run code { min-width: 0; overflow-x: auto; white-space: nowrap; padding: .4rem .7rem; border: 1px solid var(--stone); border-radius: 4px; background: var(--parchment); font: 400 .82rem/1.5 var(--mono); }
-.run button { background: none; border: 0; color: var(--ember); cursor: pointer; padding: .4rem; }
+.run button { background: none; border: 0; color: #a83500; cursor: pointer; padding: .4rem; }
 .get .prose { margin-top: 2rem; }
 .end { padding: 2.2rem var(--side) 3rem; display: grid; gap: .8rem; color: var(--ash); }
 .end p { max-width: 58rem; }

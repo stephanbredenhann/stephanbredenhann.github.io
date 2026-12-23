@@ -3,16 +3,17 @@ import { type Foil, measure, outline } from './model';
 
 export function startWall(foils: Foil[], choose: (f: Foil) => void) {
     const wall = document.querySelector<HTMLElement>('.wall')!, canvas = wall.querySelector('canvas')!, tag = wall.querySelector<HTMLElement>('.wall__tag')!, find = document.querySelector<HTMLInputElement>('[data-find]')!, count = document.querySelector('[data-count]')!;
-    const g = canvas.getContext('2d')!, all = foils.map((f) => ({ f, ...measure(f), shape: outline(f, 14), key: f.name.toLowerCase().replace(/[\s-]+/g, '') })).sort((a, b) => a.thick - b.thick);
-    let cols = 1, cw = 40, ch = 20, over = -1, hits = new Set<number>(), asked = '';
+    const g = canvas.getContext('2d')!, sort = () => foils.map((f) => ({ f, ...measure(f), shape: outline(f, 14), key: f.name.toLowerCase().replace(/[\s-]+/g, '') })).sort((a, b) => a.thick - b.thick);
+    let all: ReturnType<typeof sort> = [], cols = 1, cw = 40, ch = 20, over = -1, hits = new Set<number>(), asked = '';
 
     function layout() {
         const w = wall.clientWidth, dpr = Math.min(2, devicePixelRatio);
         cols = Math.max(12, Math.min(38, Math.round(w / 34)));
         cw = w / cols;
         ch = cw * .56;
-        const h = Math.ceil(all.length / cols) * ch;
+        const h = Math.ceil(foils.length / cols) * ch;
         canvas.style.height = `${h}px`;
+        if (!all.length) return;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -75,4 +76,6 @@ export function startWall(foils: Foil[], choose: (f: Foil) => void) {
         if (best !== undefined) go(best);
     });
     new ResizeObserver(layout).observe(wall);
+    // Measuring 1,682 outlines takes a moment, so not while the page is still opening.
+    new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); all = sort(); layout(); } }, { rootMargin: '500px' }).observe(wall);
 }
