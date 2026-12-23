@@ -94,7 +94,7 @@
         {
             <li data-os="@f.Os">
                 <h3>@f.For</h3>
-                <a class="pill" href="@($"{Release}/{f.File}")" download aria-label="Download for @f.For, @f.Mb MB">Download, @f.Mb MB</a>
+                <a class="pill" href="@($"{Release}/{f.File}")" download aria-label="Download, @f.Mb MB, for @f.For">Download, @f.Mb MB</a>
                 @if (f.Command is null) { <p>@f.How</p> }
                 else { <p>@f.How</p><div class="get__run"><code>@f.Command</code><button type="button" data-copy="@f.Command">Copy</button></div> }
             </li>
