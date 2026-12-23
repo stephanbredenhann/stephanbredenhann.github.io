@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Saves posts, statistics and images into ~/backups/website, keeping the last 21.
-# Run it nightly with cron:   30 3 * * *  /path/to/repo/deploy/backup.sh
-# Put one back with:          ./deploy/restore.sh <file>
+# Runs on the VPS, nightly from cron:   30 3 * * *  $HOME/website/deploy/backup.sh
+# Put one back with:                    ./restore.sh <file>
 #
 set -euo pipefail
 umask 077

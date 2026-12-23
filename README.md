@@ -81,15 +81,17 @@ dotnet tool restore && dotnet ef migrations add Name --project src/Site.Api   # 
 GitHub Pages serves the root of `main`, and the site no longer lives there. So **merge to `main` only after the domain
 points at the VPS**, otherwise the live site breaks. The VPS can run this branch until then.
 
-1. On the VPS, clone the repo next to the Caddy stack and check out the branch.
-2. `cp deploy/.env.example deploy/.env` and fill it in. The file explains each setting. To try the site first, set
-   `SITE_HOST` to a staging subdomain.
-3. Add `deploy/Caddyfile.snippet` to the Caddyfile (with the staging name, if you use one) and reload Caddy.
-4. `./deploy/deploy.sh --force`. The DNS lookup asks 1.1.1.1 and 8.8.8.8, so port 53 has to be open outwards.
-5. Look around, then point the domain's `A` and `AAAA` records at the VPS. Lower their TTL to 300 a day earlier.
-6. In the GitHub repo settings, remove the custom domain and switch Pages off. Then merge.
-7. In Google Search Console, submit `/sitemap.xml` again. The verification file is still served.
-8. Add the nightly backup from `deploy/backup.sh` to cron, and copy the files off the server now and then.
+The image is built on your own computer and sent over ssh, so the VPS needs neither the code nor the memory for a build.
+
+1. On the VPS, create `~/website/deploy/.env` from `deploy/.env.example` and fill it in. The file explains each setting.
+2. Here, run `./deploy/deploy.sh <ssh host>`. The same command deploys every later change. The DNS lookup asks 1.1.1.1
+   and 8.8.8.8, so port 53 has to be open outwards.
+3. Point the domain at the VPS: one `A` record for the domain, and `www` as a `CNAME` to the domain. No `AAAA` records.
+4. On the VPS, run `~/website/deploy/go-live.sh`. It checks the DNS records, adds `deploy/Caddyfile.snippet` to Caddy and
+   waits for the certificates.
+5. In the GitHub repo settings, remove the custom domain and switch Pages off. Then merge.
+6. In Google Search Console, submit `/sitemap.xml` again. The verification file is still served.
+7. Add the nightly backup from `deploy/backup.sh` to cron, and copy the files off the server now and then.
 
 `deploy/restore.sh` puts a backup back.
 

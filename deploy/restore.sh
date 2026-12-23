@@ -2,7 +2,7 @@
 #
 # Puts a backup back, replacing the posts, statistics and images that are there now. The site must be running.
 #
-#   ./deploy/restore.sh ~/backups/website/website-20270101-033000.tar.gz
+#   ~/website/deploy/restore.sh ~/backups/website/website-20270101-033000.tar.gz
 #
 set -euo pipefail
 DOCKER="${DOCKER:-docker}"

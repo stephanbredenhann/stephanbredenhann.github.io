@@ -1,4 +1,4 @@
-# Production stack for the VPS. Clone beside the stack that runs Caddy, then ./deploy/deploy.sh --force
+# Production stack for the VPS. deploy.sh puts it in ~/website/deploy there and starts it.
 #
 # No host port is published. Caddy reaches the site by name over stack_web; the database sits on an internal network
 # that Caddy and the internet have no route to.
@@ -36,9 +36,9 @@ services:
 
   site:
     <<: *common
-    build:
-      context: ..
+    # Built and sent by deploy.sh.
     image: website:latest
+    pull_policy: never
     container_name: website
     depends_on:
       db:

@@ -1,54 +1,52 @@
 #!/usr/bin/env bash
 #
-# Pull, back up, build and restart. Safe to run repeatedly: it does nothing when there is no new commit.
+# Builds the site here and starts it on the VPS. Run it on your own computer, from any commit:
 #
-#   ./deploy/deploy.sh            deploy if this branch moved on origin
-#   ./deploy/deploy.sh --force    rebuild and restart regardless
+#   ./deploy/deploy.sh <ssh host>
+#
+# Nothing is built on the VPS: it has no swap, and a build there could push the other sites out of memory.
+# The settings stay on the VPS, in ~/website/deploy/.env (see .env.example).
 #
 set -euo pipefail
 
-# Braces make bash read the whole script first, so the git pull below can rewrite this file safely.
-{
-
+HOST="${1:?which ssh host?}"
+DIR=website/deploy
 cd "$(dirname "$0")/.."
-COMPOSE="docker compose -f deploy/compose.yaml"
-BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+ENGINE="${ENGINE:-$(docker info >/dev/null 2>&1 && echo docker || echo podman)}"
+# The full name, because Podman would otherwise call it localhost/website.
+IMAGE=docker.io/library/website:latest
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
-log "Checking for new commits"
-git fetch --quiet origin "$BRANCH"
-local_sha=$(git rev-parse HEAD)
-remote_sha=$(git rev-parse "origin/$BRANCH")
-if [ "$local_sha" = "$remote_sha" ] && [ "${1:-}" != "--force" ]; then
-  echo "Already at ${local_sha:0:8}, nothing to do."
-  exit 0
-fi
-if [ "$local_sha" != "$remote_sha" ]; then
-  git log --oneline "$local_sha..$remote_sha"
-  # --ff-only on purpose: a deploy target mirrors origin and nothing else.
-  git pull --ff-only --quiet origin "$BRANCH"
-fi
-
-[ -f deploy/.env ] || { echo "deploy/.env is missing. Copy deploy/.env.example and fill it in."; exit 1; }
+[ -z "$(git status --porcelain)" ] || echo "Note: this includes changes that are not committed."
+ssh "$HOST" "test -f $DIR/.env" || { echo "~/$DIR/.env is missing on $HOST. Copy deploy/.env.example there and fill it in."; exit 1; }
 
 log "Building"
-# Before anything stops, so a failed build leaves the running site untouched.
-$COMPOSE build
+"$ENGINE" build -t "$IMAGE" .
 
-if [ "$(docker inspect -f '{{.State.Running}}' website 2>/dev/null)" = true ]; then
-  log "Backing up"
-  ./deploy/backup.sh
-fi
+log "Sending"
+# One stream over one connection. What runs now stays available as website:previous.
+"$ENGINE" save "$IMAGE" | gzip -1 | ssh "$HOST" '
+  set -e
+  old=$(docker image inspect -f "{{.Id}}" website:previous 2>/dev/null || true)
+  if docker image inspect website:latest >/dev/null 2>&1; then docker tag website:latest website:previous; fi
+  docker load
+  # Only our own leftover. Refused, and harmless, if the image is still in use.
+  if [ -n "$old" ]; then docker image rm "$old" >/dev/null 2>&1 || true; fi'
+tar -cf - -C deploy compose.yaml backup.sh restore.sh go-live.sh Caddyfile.snippet .env.example | ssh "$HOST" "tar -xf - -C $DIR"
 
 log "Starting"
-if ! $COMPOSE up -d --wait --wait-timeout 120; then
+ssh "$HOST" bash -s <<REMOTE
+set -euo pipefail
+cd $DIR
+if [ "\$(docker inspect -f '{{.State.Running}}' website 2>/dev/null)" = true ]; then ./backup.sh; fi
+if ! docker compose up -d --wait --wait-timeout 120; then
   echo "The site did not become healthy. Last logs:"
-  $COMPOSE logs --tail 60
+  docker compose logs --tail 60
+  echo "To go back:  docker tag website:previous website:latest && docker compose up -d --wait   (in ~/$DIR)"
   exit 1
 fi
-$COMPOSE ps
-docker image prune -f >/dev/null
+docker compose ps
+REMOTE
 log "Deployed $(git rev-parse --short HEAD)"
-exit 0
-}
