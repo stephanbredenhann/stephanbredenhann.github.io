@@ -96,7 +96,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: .05em .35em; border-radi
 .setup .setup__radio { grid-column: 6 / -1; }
 .setup img { border-radius: clamp(.9rem, 1.8vw, 1.6rem); }
 .setup figcaption { margin-top: .9rem; max-width: 34rem; }
-.note { color: var(--soft); }
 .setup__fail { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem clamp(1rem, 3vw, 2.5rem); align-items: center; }
 .setup__fail h3 { font: 400 clamp(1.9rem, 4vw, 3rem)/1 Bagel, ui-rounded, sans-serif; }
 

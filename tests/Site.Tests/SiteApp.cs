@@ -28,11 +28,18 @@ public sealed class SiteApp : WebApplicationFactory<Program>, IAsyncLifetime
     public T Get<T>() where T : notnull => Services.GetRequiredService<T>();
     public Sql Sql => Get<Sql>();
 
+    static int _lastPort = Random.Shared.Next(20000, 30000);
+
+    /// <summary>Below the range the system gives to outgoing connections, so nothing takes the port before the site does.</summary>
     static int FreePort()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
+        while (true)
+        {
+            var port = Interlocked.Increment(ref _lastPort);
+            using var listener = new TcpListener(IPAddress.Loopback, port);
+            try { listener.Start(); return port; }
+            catch (SocketException) { }
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
