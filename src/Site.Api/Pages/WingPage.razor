@@ -1,0 +1,185 @@
+@* The home of Wing Profiler, in the look of the app. The wind tunnel runs in the browser; the files to download are on GitHub. *@
+@inject Head Heads
+@inject SiteOptions Options
+@inject WebAssets Built
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+@((MarkupString)Heads.Render(_meta))
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon" href="/wing-profiler/icon.svg" type="image/svg+xml">
+@((MarkupString)(Built.Tags("src/wing/wing.ts") + Built.Tags("src/pulse.ts")))
+<noscript><style>.sheet canvas, .sheet__hint, .wall, .find, .cut__view, .cut__sheet, .cut__run, .side .pick, .side input { display: none } .sheet > img { display: block }</style></noscript>
+</head>
+<body>
+<a class="skip btn dark" href="#download">Skip to the downloads</a>
+<header class="bar">
+    <a class="bar__name" href="#tunnel"><img src="/wing-profiler/icon.svg" width="26" height="26" alt="">Wing Profiler</a>
+    <nav aria-label="Parts of the app"><a href="#tunnel">Tunnel</a><a href="#airfoil">Airfoil</a><a href="#wing">Wing</a><a href="#structure">Structure</a><a href="#cut">Cut</a><a href="/wing-profiler/first-wing/">First wing</a></nav>
+    <a class="bar__by" href="/">By Stephan Bredenhann</a>
+    <a class="btn dark" href="#download">Download</a>
+</header>
+<main>
+<section id="tunnel" aria-labelledby="name">
+    <div class="open">
+        <h1 id="name">Design a model wing, see how it flies, then cut it</h1>
+        <div>
+            <p>A free program for people who build model aircraft. The wind tunnel below is a working piece of it.</p>
+            <p class="open__get"><a class="btn dark large" href="#download" data-get>Download</a><a class="btn large" href="/wing-profiler/first-wing/">Build your first wing</a><span class="dim">Version @Version for Windows and Linux</span></p>
+        </div>
+    </div>
+    <div class="bench">
+        <div class="sheet">
+            <img src="/wing-profiler/tunnel.webp" width="1240" height="920" alt="Smoke and pressure around the SD7037 airfoil at 4 degrees">
+            <canvas role="img" aria-label="Wind tunnel with the airfoil SD7037"></canvas>
+            <p class="sheet__hint"><span>Drag the wing to tilt it</span><span>Slide sideways to tilt it</span></p>
+        </div>
+        <div class="side">
+            <div class="card">
+                <h2>Tunnel</h2>
+                <div class="pick">
+                    <select data-set="foil" aria-label="Airfoil">@foreach (var f in Known) { <option>@f</option> }</select>
+                    <button type="button" class="btn" data-another>Another</button>
+                </div>
+                <label class="set">Angle of attack <output data-read="angle">4°</output><input type="range" data-set="angle" min="-8" max="18" step=".25" value="4"></label>
+                <label class="set">Airspeed <output data-read="speed">12 m/s</output><input type="range" data-set="speed" min="3" max="40" step="1" value="12"></label>
+                <label class="set">Thickness <output data-read="thick">9.2%</output><input type="range" data-set="thick" min="3" max="28" step=".1" value="9.2"></label>
+                <label class="set">Camber <output data-read="camber">3.0%</output><input type="range" data-set="camber" min="-2" max="12" step=".1" value="3"></label>
+            </div>
+            <div class="card">
+                <h2>Readings</h2>
+                <dl class="facts">
+                    <dt>Lift, CL</dt><dd data-read="cl">0.800</dd>
+                    <dt>Drag, CD</dt><dd data-read="cd">0.01198</dd>
+                    <dt>Lift for each unit of drag</dt><dd data-read="ld">66.8</dd>
+                    <dt>Lift per metre of wing</dt><dd data-read="lift">14.1 N</dd>
+                    <dt>Reynolds number</dt><dd data-read="re">164 k</dd>
+                    <dt>Air turns turbulent</dt><dd data-read="turbulent">57% chord</dd>
+                    <dt>Air leaves the wing</dt><dd data-read="leaves">none</dd>
+                    <dt>Model trust</dt><dd data-read="trust">99%</dd>
+                </dl>
+            </div>
+        </div>
+        <p class="bench__note">This uses the app's quick prediction model, on a 200 mm chord. Smoke is ideal flow at the predicted lift, and the wake behind a stall is a sketch. The app has a larger model too, and can compare it with XFOIL.</p>
+    </div>
+</section>
+
+<section class="part" id="airfoil" aria-labelledby="airfoil-h">
+    <div class="lead">
+        <h2 id="airfoil-h">Start from 1,682 airfoils</h2>
+        <div class="prose">
+            <p>This is the whole library, thinnest first. Pick any one and it goes into the tunnel.</p>
+            <p>In the app you can also type a NACA code, open your own file, blend two sections or pull the outline by hand. The curves follow as you change it.</p>
+        </div>
+    </div>
+    <form class="find"><input type="search" data-find placeholder="Name, such as Clark Y" aria-label="Find an airfoil by name" autocomplete="off" spellcheck="false"><button class="btn">Put it in the tunnel</button><output data-count aria-live="polite">1,682 of 1,682 sections</output></form>
+    <div class="wall"><canvas role="img" aria-label="The outlines of all 1,682 airfoils. Use the search field to find one by name."></canvas><div class="wall__tag" hidden></div></div>
+    <div class="pair after">
+        <img src="/wing-profiler/polars.webp" width="1240" height="1328" loading="lazy" decoding="async" alt="Two airfoils compared: their outlines, drag, lift, glide ratio and pitching moment">
+        <div class="prose"><h3>Or let it choose</h3><p>Say how fast you fly and how much lift you need. It ranks the library for your wing in a few seconds, and can reshape the winner to do better.</p><p>Compare up to five sections, and lay a measured curve over the prediction.</p></div>
+    </div>
+</section>
+
+<section class="part" id="wing" aria-labelledby="wing-h">
+    <div class="pair flip">
+        <div class="prose"><h2 id="wing-h">Know how it will fly</h2><p>Give the wing its span, sweep, twist and dihedral, or make it a true ellipse.</p><p>You get the stall speed, where on the wing the stall starts, the best glide, the sink rate and the balance point.</p><p class="dim">The method suits slender wings with little sweep.</p></div>
+        <img src="/wing-profiler/wing.webp" width="1240" height="1328" loading="lazy" decoding="async" alt="The frame of a 1.5 metre wing, with charts of its lift at the stall and its sink rate">
+    </div>
+</section>
+
+<section class="part" id="structure" aria-labelledby="structure-h">
+    <div class="pair">
+        <img src="/wing-profiler/structure.webp" width="1240" height="1328" loading="lazy" decoding="async" alt="A wing rib with spar notches, lightening holes and building tabs, above a plan of the wing">
+        <div class="prose"><h2 id="structure-h">Ribs that fit</h2><p>Choose the spars, sheeting, edges and ailerons. Every rib comes out with its notches, holes and name.</p><p>Building tabs hold the twist while the wing lies on a flat board. A spar can stay one straight stick, even when the wing has a kink.</p></div>
+    </div>
+</section>
+
+<section class="part" id="cut" aria-labelledby="cut-h">
+    <div class="lead">
+        <h2 id="cut-h">Watch it cut before you cut</h2>
+        <div class="prose">
+            <p>Here is a real sheet of twelve ribs, drawn from the file the app made for the laser. The app reads its own file back like this and refuses it if a cut would damage a part.</p>
+            <p>The files have been checked this way, but not on a real machine yet. Do a dry run first.</p>
+        </div>
+    </div>
+    <div class="cut__view"><canvas role="img" aria-label="Close view of a laser cutting ribs from a sheet of wood"></canvas></div>
+    <canvas class="cut__sheet" role="img" aria-label="The whole sheet, 900 by 100 mm"></canvas>
+    <div class="cut__run"><button type="button" class="btn dark" data-play>Pause</button><input type="range" data-replay min="0" max="1000" value="0" aria-label="Replay"><output data-clock>0 min 00 s of 15 min 13 s</output></div>
+    <div class="pair flip after">
+        <table class="files">
+            <tr><th scope="row">Laser or router</th><td>G-code with the width of the cut allowed for, inside cuts first, and holding tabs</td></tr>
+            <tr><th scope="row">Hot wire</th><td>Four-axis G-code for foam cores, with spar slots, tube holes and mirrored halves</td></tr>
+            <tr><th scope="row">Other programs</th><td>DXF, SVG and HPGL, with the parts laid out on your sheet</td></tr>
+            <tr><th scope="row">Paper</th><td>Full-size PDF on A4 or Letter pages with join marks</td></tr>
+            <tr><th scope="row">3D printer</th><td>Watertight STL</td></tr>
+        </table>
+        <img src="/wing-profiler/wire.webp" width="1240" height="1328" loading="lazy" decoding="async" alt="A hot wire cutting a foam wing core, seen from the end and from above">
+    </div>
+</section>
+
+<section class="part" id="first" aria-labelledby="first-h">
+    <div class="pair">
+        <img src="/wing-profiler/first-section.svg" width="1380" height="300" loading="lazy" decoding="async" alt="A rib on the building board, cut through to show the spars, strips, sheeting and web">
+        <div class="prose"><h2 id="first-h">Build your first wing</h2><p>A guide from choosing the airfoil to gluing the last rib, with marked pictures, a wood list and the app's shortcuts.</p><p><a class="btn dark" href="/wing-profiler/first-wing/">Open the guide</a></p></div>
+    </div>
+</section>
+
+<section class="get" id="download" aria-labelledby="get-h">
+    <h2 id="get-h">Download</h2>
+    <ul>
+        @foreach (var f in Files)
+        {
+            <li data-os="@f.Os">
+                <h3>@f.For</h3>
+                <a class="btn dark" href="@($"{Release}/{f.File}")" download aria-label="Download, @f.Mb MB, for @f.For">Download, @f.Mb MB</a>
+                @if (f.Command is null) { <p class="dim">Open it and it runs. Nothing to install. It isn't signed, so if Windows warns you, choose More info, then Run anyway.</p> }
+                else { <div class="run"><code>@f.Command</code><button type="button" data-copy="@f.Command">Copy</button></div> }
+            </li>
+        }
+    </ul>
+    <div class="prose"><p>Version @Version. Free and open source, under the MIT licence. <a href="@Source">Source code</a>, <a href="@($"{Source}#readme")">manual</a> and <a href="@($"{Source}/issues")">problems</a> are on GitHub.</p></div>
+</section>
+</main>
+<footer class="end">
+    <p>Made by <a href="/">Stephan Bredenhann</a>. <a href="/privacy">Privacy</a>.</p>
+    <p>Predictions come from <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> by Peter Sharpe, and the airfoils from the <a href="https://m-selig.ae.illinois.edu/ads.html">UIUC Airfoil Data Site</a> by Michael Selig.</p>
+</footer>
+</body>
+</html>
+@code {
+    // For a new release: change these, and the files below.
+    const string Version = "0.1", Source = "https://github.com/stephanbredenhann/wing-profiler", Release = $"{Source}/releases/download/v0.1";
+
+    sealed record Download(string Os, string For, string File, int Mb, string? Command = null);
+    static readonly Download[] Files =
+    [
+        new("windows", "Windows 10 and 11", "wing-profiler-0.1.0-windows-x64.exe", 53),
+        new("linux", "Debian 12 or newer", "wing-profiler_0.1.0_amd64.deb", 43, "sudo apt install ./wing-profiler_0.1.0_amd64.deb"),
+        new("linux", "Arch", "wing-profiler-0.1.0-1-x86_64.pkg.tar.zst", 43, "sudo pacman -U wing-profiler-0.1.0-1-x86_64.pkg.tar.zst"),
+        new("linux", "Other Linux", "wing-profiler-0.1.0-linux-x64.tar.gz", 44, "./install.sh"),
+    ];
+
+    // Well-known ones to begin with. The names are those in tunnel.bin.
+    static readonly string[] Known = ["SD7037-092-88", "CLARK Y", "NACA 4412", "S1223", "E387", "AG35", "RG-15 8.9%", "MH 45 9.85%", "FX 63-137", "USA-35B"];
+
+    Meta _meta = null!;
+    protected override void OnParametersSet()
+    {
+        var tool = Content.Apps.First(t => t.Slug == "wing-profiler");
+        _meta = new(tool.Title, tool.Description, tool.Path)
+        {
+            Image = "/wing-profiler/share.png",
+            Data =
+            [
+                new Dictionary<string, object>
+                {
+                    ["@type"] = "SoftwareApplication", ["@id"] = $"{Options.Url}{tool.Path}#app", ["name"] = tool.Name, ["url"] = Options.Url + tool.Path, ["description"] = tool.Description,
+                    ["applicationCategory"] = tool.Category, ["operatingSystem"] = "Windows 10, Windows 11, Linux", ["softwareVersion"] = Version, ["downloadUrl"] = $"{Options.Url}{tool.Path}#download",
+                    ["screenshot"] = $"{Options.Url}/wing-profiler/tunnel.webp", ["license"] = "https://opensource.org/license/mit", ["isAccessibleForFree"] = true,
+                    ["offers"] = new Dictionary<string, object> { ["@type"] = "Offer", ["price"] = "0", ["priceCurrency"] = "ZAR" }, ["author"] = Heads.Writer,
+                },
+                Heads.Crumbs(("Home", "/"), (tool.Name, tool.Path)),
+            ],
+        };
+    }
+}

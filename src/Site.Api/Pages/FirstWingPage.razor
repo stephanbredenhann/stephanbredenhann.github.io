@@ -1,0 +1,236 @@
+@* "Build your first wing": the app's own screens with numbered marks, and its keyboard shortcuts. Every number on this page comes from the project file it offers. *@
+@inject Head Heads
+@inject SiteOptions Options
+@inject WebAssets Built
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+@((MarkupString)Heads.Render(_meta))
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon" href="/wing-profiler/icon.svg" type="image/svg+xml">
+@((MarkupString)(Built.Tags("src/wing/guide.ts") + Built.Tags("src/pulse.ts")))
+</head>
+<body class="guide">
+<a class="skip btn dark" href="#s1">Skip to step 1</a>
+<header class="bar">
+    <a class="bar__name" href="/wing-profiler/"><img src="/wing-profiler/icon.svg" width="26" height="26" alt="">Wing Profiler</a>
+    <nav aria-label="Steps">@foreach (var s in Steps) { <a href="#@s.Id">@s.Tab</a> }<a href="#shortcuts">Shortcuts</a></nav>
+    <a class="btn dark" href="/wing-profiler/#download">Download</a>
+</header>
+<main>
+<section class="open">
+    <h1>Build your first wing</h1>
+    <div>
+        <p>A 1.2 metre wing for a light trainer that steers with its rudder. All the ribs have the same shape, and it stalls gently from the middle.</p>
+        <p class="open__get"><a class="btn dark large" href="/wing-profiler/my-first-wing.json" download="my-first-wing.wing">Get the finished project</a><span class="dim">or make it yourself, below</span></p>
+    </div>
+</section>
+@foreach (var (s, n) in Steps.Select((s, i) => (s, i + 1)))
+{
+    <section class="step" id="@s.Id" aria-labelledby="@s.Id-h">
+        <div class="step__head">
+            <h2 id="@s.Id-h"><span>@n.</span> @s.Title</h2>
+            <div class="prose"><p>@((MarkupString)s.Intro)</p></div>
+        </div>
+        <div class="walk" data-walk>
+            <div class="walk__see">
+                <div class="shot" style="aspect-ratio:@s.W/@s.H"><div class="shot__in">
+                    <img src="/wing-profiler/@s.File" width="@(s.W * 2)" height="@(s.H * 2)" loading="@(n == 1 ? "eager" : "lazy")" decoding="async" alt="@s.Alt">
+                    @foreach (var (m, i) in s.Marks.Select((m, i) => (m, i + 1)))
+                    {
+                        <button type="button" class="mark" data-mark="@i" tabindex="-1" aria-hidden="true" style="@Place(s, m)"><b class="@Side(m)">@i</b></button>
+                    }
+                </div></div>
+            </div>
+            <ol class="notes">
+                @foreach (var (m, i) in s.Marks.Select((m, i) => (m, i + 1)))
+                {
+                    <li data-note="@i">
+                        <h3>@m.Name</h3>
+                        <div class="near" aria-hidden="true" style="@Near(s, m).Box"><img src="/wing-profiler/@s.File" alt="" loading="lazy" decoding="async" style="@Near(s, m).Img"></div>
+                        <p>@((MarkupString)m.Text)</p>
+                    </li>
+                }
+            </ol>
+        </div>
+        @if (s.Id == "build")
+        {
+            <div class="pair build">
+                <div>
+                    <h3>In this order</h3>
+                    <ol class="order">
+                        <li>Pin the printed plan to a flat board and lay clear film over it.</li>
+                        <li>Glue the ribs onto the bottom spar, each standing square on its tabs above its line on the plan.</li>
+                        <li>Glue in the top spar, the front strip and the back strip.</li>
+                        <li>Glue a web between the spars in every space except the one next to R1.</li>
+                        <li>Glue the top sheeting on. Leave everything pinned down until it's dry.</li>
+                        <li>Lift the wing off, snap off the tabs, sand the stubs flat and sheet the underside.</li>
+                        <li>Build the other half as a mirror image. On the plan, count the ribs from the other end.</li>
+                        <li>Lay one half flat and raise the other tip 104 mm. Sand the two R1 faces until they meet.</li>
+                        <li>Cut a slot through both R1 ribs, next to the spars. Glue in a 2 mm plywood brace that reaches R2 on each side, then add the last webs.</li>
+                        <li>Wrap the join in 50 mm glass tape and epoxy. Sand the wing and cover it with light iron-on film.</li>
+                    </ol>
+                </div>
+                <div>
+                    <h3>What to buy</h3>
+                    <table class="files buy">
+                        @foreach (var (what, much) in Wood) { <tr><th scope="row">@what</th><td>@much</td></tr> }
+                    </table>
+                </div>
+            </div>
+            <div class="stop">
+                <h3>Before it flies</h3>
+                <p>Balance the finished model 56 mm behind the front edge of the wing. Move the battery until it sits level there.</p>
+                <p>Lift the model by its wingtips. The wing may bend a little, but nothing should creak or slip.</p>
+                <p>The app doesn't work out strength, and this wing has been checked in the app but not flown. Ask someone who builds to look it over.</p>
+            </div>
+        }
+    </section>
+}
+<section class="step" id="shortcuts" aria-labelledby="shortcuts-h">
+    <div class="step__head"><h2 id="shortcuts-h">Shortcuts</h2><p class="prose">Every key the app listens to.</p></div>
+    <div class="shot keyshot" style="aspect-ratio:1380/855"><div class="shot__in">
+        <img src="/wing-profiler/first-wing.webp" width="2760" height="1710" loading="lazy" decoding="async" alt="The Wing page, with the key for each button and field written on it">
+        @foreach (var k in OnScreen) { <span class="@(k.Y == 88 ? "cap far" : "cap")" style="left:@Pc(k.X, 1380);top:@Pc(k.Y, 855)" aria-hidden="true">@((MarkupString)k.Keys)</span> }
+    </div></div>
+    <div class="keys">
+        @foreach (var g in Keys)
+        {
+            <div><h3>@g.Name</h3><dl>@foreach (var (k, what) in g.Rows) { <div><dt>@((MarkupString)k)</dt><dd>@what</dd></div> }</dl></div>
+        }
+    </div>
+</section>
+<section class="get">
+    <h2>Start your own</h2>
+    <p class="prose">Wing Profiler is free, for Windows and Linux.</p>
+    <p class="open__get"><a class="btn dark large" href="/wing-profiler/#download">Download the app</a><a class="btn large" href="/wing-profiler/#tunnel">Try the wind tunnel here</a></p>
+</section>
+</main>
+<footer class="end"><p>Made by <a href="/">Stephan Bredenhann</a>. <a href="/privacy">Privacy</a>.</p></footer>
+</body>
+</html>
+@code {
+    /// <summary>A numbered mark. The box is in points of the app's window, measured from the app itself.</summary>
+    sealed record Mark(double X, double Y, double W, double H, string Name, string Text);
+    sealed record Step(string Id, string Tab, string Title, string File, string Alt, string Intro, Mark[] Marks, int W = 1380, int H = 855);
+
+    static readonly Step[] Steps =
+    [
+        new("s1", "Airfoil", "Choose the airfoil", "first-airfoil.webp", "The Airfoil page with the Clark Y picked from the library", "The airfoil is the shape of the wing seen from its end. The Clark Y is an old favourite for trainers. Open the app and you start on this page.",
+        [
+            new(895, 10, 150, 31, "Name your project", "Type <b>My first wing</b> and press <kbd>Enter</kbd>. Press <kbd>Ctrl</kbd> <kbd>S</kbd> to save, now and after every step."),
+            new(16, 96, 300, 28, "Search for it", "Type <b>clark y</b>. The list gets shorter as you type."),
+            new(18, 186, 296, 44, "Pick the first one", "It's 11.7% thick, so there's room for strong spars. Most of its underside is flat, which makes it easy to build."),
+            new(1076, 84, 288, 282, "See what it can do", "<b>CL max</b> is the most lift it can make: 1.38, at 11.5°. <b>Model trust</b> is how sure the prediction is."),
+            new(1091, 418, 96, 30, "Put it on the wing", "Click <b>Whole wing</b>. Until you do, you're only looking at the airfoil."),
+        ]),
+        new("s2", "Tunnel", "Make it stall", "first-tunnel.webp", "The Clark Y in the wind tunnel at 15 degrees, with the air leaving its top side", "Press <kbd>Ctrl</kbd> <kbd>2</kbd>. A wing that is tilted too far stops lifting. It's better to see that here first.",
+        [
+            new(1091, 245, 116, 23, "Use your own speed", "Click <b>Take from my wing</b>. It fills in 12 m/s and a 200 mm chord. The chord is the width of the wing from front to back."),
+            new(1091, 104, 258, 70, "Tilt it slowly", "Drag from 0° up to 15° and watch the smoke."),
+            new(560, 400, 500, 175, "The air lets go", "Past about 11° the air can't follow the top any more. This is a stall."),
+            new(1076, 503, 288, 352, "Read the price", "At 15° the lift is already dropping, from 1.38 to 1.31. The drag is over five times what it was at 3°."),
+        ]),
+        new("s3", "Wing", "Shape the wing", "first-wing.webp", "The Wing page with a plain 1.2 metre wing and its flight numbers", "Press <kbd>Ctrl</kbd> <kbd>3</kbd>. A new project has a tapered wing in three sections. Under <b>Section 2</b>, click <b>Remove</b>. Now there's a root, a tip and only one join to build.",
+        [
+            new(31, 394, 270, 132, "Make a rectangle", "Set the tip to 600 mm from the root, chord 200, leading edge back 0 and twist 0."),
+            new(31, 205, 270, 31, "Raise the tips", "Set <b>Dihedral outboard</b> to 5°. This V shape levels the wing by itself and lets the rudder turn it."),
+            new(31, 239, 270, 31, "Space the ribs", "Set <b>Rib bays outboard</b> to 10. That puts a rib every 60 mm."),
+            new(1091, 103, 258, 65, "Enter the weight", "Use the weight of the whole model, ready to fly. Here it's 700 g, cruising at 12 m/s."),
+            new(1091, 628, 258, 49, "Check the stall", "It stalls at 6.2 m/s, about half the cruise speed. The stall starts near the middle, so a wingtip is less likely to drop."),
+            new(1091, 498, 258, 23, "Write this one down", "The model has to balance 56 mm behind the front edge. You'll need it before the first flight."),
+        ]),
+        new("s4", "Structure", "Fit the wood", "first-structure.webp", "The Structure page with one rib, the plan and the parts list", "Press <kbd>Ctrl</kbd> <kbd>4</kbd>. The starting values suit this wing. Change them to match the wood you can buy.",
+        [
+            new(31, 103, 270, 31, "Measure your sheet", "Put in the real thickness of your rib wood. This wing uses 2 mm balsa."),
+            new(16, 320, 300, 185, "Front and back strips", "A 5 mm square strip makes the nose, and a 15 mm wide strip makes the back edge. The ribs are cut short to leave room."),
+            new(31, 556, 270, 99, "The spars", "Two 5 × 3 mm strips run along the wing, one on top and one below. They carry most of the load, so use spruce."),
+            new(345, 255, 700, 122, "Read a rib", "The dashed line is the finished shape. The gap at the front is for 1.5 mm sheeting. The two feet are tabs that hold it straight on the board."),
+            new(1076, 64, 288, 69, "Look at the checks", "Wait for <b>No problems found</b>. If there's a problem, it says what and where."),
+        ]),
+        new("s5", "Cut", "Cut the ribs", "first-cut.webp", "The Cut page replaying a sheet of twelve ribs", "Press <kbd>Ctrl</kbd> <kbd>5</kbd>. You need 22 ribs. Use a laser or router, or print them and use a knife.",
+        [
+            new(16, 668, 300, 147, "Measure your cut first", "A laser burns a thin slit. Cut the test squares and work out its width as the card says."),
+            new(31, 177, 270, 31, "Enter the slit width", "The path moves out by half of it, so each rib comes out the right size."),
+            new(31, 510, 270, 66, "Enter your sheet", "Use the size of the wood on your machine. The parts move to fit, with the grain along the ribs."),
+            new(475, 64, 589, 50, "Replay the cut", "Drag this to watch the whole job before it happens."),
+            new(1076, 64, 288, 104, "Wait for Ready to cut", "The app reads its own file back and refuses it if a cut would damage a part. It can't see clamps or a wrong zero point, and the files haven't been run on a real machine yet. Do a dry run with the laser off first, and stay with the machine while it cuts."),
+            new(1076, 344, 288, 147, "Save the files", "<b>Save all sheets</b> gives you both. For LightBurn, save a DXF and set the slit width there."),
+            new(1076, 597, 288, 203, "No laser?", "Print <b>Ribs, PDF</b> and check the 100 mm line with a ruler. All the ribs match, so one plywood copy is a template for the rest. Everyone needs <b>Plan, PDF</b>."),
+        ]),
+        new("build", "Build", "Put it together", "first-section.svg", "A rib on the building board, cut through to show the spars, strips, sheeting and web", "This is one rib on the board, seen from the end of the wing. Dashed parts are added later.",
+        [
+            new(215, 200, 870, 72, "Tabs", "They all end on one flat plane. If every tab touches the board, the wing is straight."),
+            new(412, 82, 48, 138, "Spars", "They sit in the notches. The green part between them is the web: 1.5 mm balsa with its grain upright."),
+            new(62, 145, 46, 82, "Front strip", "Sand the square strip round after the sheeting is on."),
+            new(1190, 158, 108, 44, "Back strip", "Glue it to the ends of the ribs, then sand it to a thin edge."),
+            new(105, 72, 332, 60, "Sheeting", "1.5 mm balsa from the nose to the spar, 56 mm wide. The bottom sheet goes on after the tabs are gone."),
+        ], 1380, 300),
+    ];
+
+    static readonly (string, string)[] Wood =
+    [
+        ("Ribs", "2 sheets of 2 mm balsa, 100 × 900 mm"),
+        ("Spars", "4 spruce strips of 5 × 3 mm, 600 mm long"),
+        ("Front strip", "2 balsa strips of 5 × 5 mm, 600 mm long"),
+        ("Back strip", "2 balsa strips of 15 × 5 mm, 600 mm long"),
+        ("Sheeting and webs", "4 sheets of 1.5 mm balsa, 100 × 900 mm"),
+        ("Brace", "A piece of 2 mm plywood"),
+        ("And", "Wood glue, epoxy, 50 mm glass tape, iron-on film"),
+    ];
+
+    // Key bindings from the app's source: MainWindow.cs, Ui.cs (number fields), Drawing.cs and View3D.cs.
+    static readonly (double X, double Y, string Keys)[] OnScreen =
+    [
+        (198, 52, "<kbd>Ctrl</kbd><kbd>1</kbd>"), (267, 52, "<kbd>Ctrl</kbd><kbd>2</kbd>"), (333, 52, "<kbd>Ctrl</kbd><kbd>3</kbd>"), (409, 52, "<kbd>Ctrl</kbd><kbd>4</kbd>"), (480, 52, "<kbd>Ctrl</kbd><kbd>5</kbd>"),
+        (1116, 52, "<kbd>Ctrl</kbd><kbd>Z</kbd>"), (1169, 88, "<kbd>Ctrl</kbd><kbd>Y</kbd>"), (1219, 52, "<kbd>Ctrl</kbd><kbd>N</kbd>"), (1273, 88, "<kbd>Ctrl</kbd><kbd>O</kbd>"), (1333, 52, "<kbd>Ctrl</kbd><kbd>S</kbd>"),
+        (214, 134, "<kbd>↑</kbd><kbd>↓</kbd> change the number"), (696, 440, "<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> turn the wing"),
+    ];
+    static readonly (string Name, (string, string)[] Rows)[] Keys =
+    [
+        ("Anywhere",
+        [
+            ("<kbd>Ctrl</kbd> <kbd>1</kbd> to <kbd>5</kbd>", "Go to Airfoil, Tunnel, Wing, Structure or Cut"), ("<kbd>Ctrl</kbd> <kbd>S</kbd>", "Save, even while you're typing in a field"), ("<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>", "Save as a new file"),
+            ("<kbd>Ctrl</kbd> <kbd>O</kbd>", "Open a project or an airfoil. You can also drop the file on the window"), ("<kbd>Ctrl</kbd> <kbd>N</kbd>", "Start a new project"), ("<kbd>Ctrl</kbd> <kbd>Z</kbd>", "Undo"), ("<kbd>Ctrl</kbd> <kbd>Y</kbd>", "Redo. Ctrl Shift Z does the same"),
+        ]),
+        ("In a number field",
+        [
+            ("<kbd>↑</kbd> <kbd>↓</kbd>", "One step up or down"), ("<kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd>", "Ten steps at a time"), ("<kbd>Enter</kbd>", "Use the number you typed"), ("<kbd>Esc</kbd>", "Go back to the old number"),
+        ]),
+        ("On a drawing, after you click it",
+        [
+            ("<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>", "Move a flat drawing, or turn the 3D wing"), ("<kbd>+</kbd> <kbd>−</kbd>", "Zoom a flat drawing"), ("<kbd>0</kbd>", "Fit a flat drawing to its frame again"),
+            ("Scroll", "Zoom any drawing"), ("Double-click", "Back to the first view"),
+        ]),
+    ];
+
+    /// <summary>Where the number goes, so it hides no words and stays inside the picture.</summary>
+    static string Side(Mark m) => m.X < 28 ? "in" : m.Y < 20 ? "low" : "";
+    static string Pc(double a, double of) => FormattableString.Invariant($"{a / of * 100:0.###}%");
+    static string Place(Step s, Mark m) => $"left:{Pc(m.X - 5, s.W)};top:{Pc(m.Y - 4, s.H)};width:{Pc(m.W + 10, s.W)};height:{Pc(m.H + 8, s.H)}";
+    // Phones get a close-up of each mark instead of a window too small to read.
+    static (string Box, string Img) Near(Step s, Mark m)
+    {
+        double pad = m.H < 75 ? 4 : 12, w = Math.Max(m.W + 24, 230), h = m.H + pad * 2, x = Math.Clamp(m.X + m.W / 2 - w / 2, 0, s.W - w), y = Math.Clamp(m.Y - pad, 0, Math.Max(0, s.H - h));
+        return (FormattableString.Invariant($"aspect-ratio:{w:0.#}/{h:0.#}"), $"width:{Pc(s.W, w)};left:{Pc(-x, w)};top:{Pc(-y, h)}");
+    }
+
+    Meta _meta = null!;
+    protected override void OnParametersSet()
+    {
+        var tool = Content.Apps.First(t => t.Slug == "wing-profiler/first-wing"); var url = Options.Url + tool.Path;
+        _meta = new(tool.Title, tool.Description, tool.Path)
+        {
+            Image = "/wing-profiler/share.png", Type = "article",
+            Data =
+            [
+                new Dictionary<string, object>
+                {
+                    ["@type"] = "HowTo", ["@id"] = url + "#guide", ["name"] = tool.Name, ["url"] = url, ["description"] = tool.Description, ["image"] = Options.Url + "/wing-profiler/first-wing.webp", ["author"] = Heads.Writer,
+                    ["step"] = Steps.Select((s, i) => new Dictionary<string, object> { ["@type"] = "HowToSection", ["position"] = i + 1, ["name"] = s.Title, ["url"] = $"{url}#{s.Id}", ["itemListElement"] = s.Marks.Select((m, j) => new Dictionary<string, object> { ["@type"] = "HowToStep", ["position"] = j + 1, ["name"] = m.Name, ["text"] = System.Text.RegularExpressions.Regex.Replace(m.Text, "<[^>]+>", "") }).ToArray() }).ToArray(),
+                },
+                Heads.Crumbs(("Home", "/"), ("Wing Profiler", "/wing-profiler/"), (tool.Name, tool.Path)),
+            ],
+        };
+    }
+}

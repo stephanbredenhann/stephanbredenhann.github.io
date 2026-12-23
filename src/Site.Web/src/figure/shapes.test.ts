@@ -6,7 +6,7 @@ const read = (name: string) => { const file = readFileSync(new URL(name, import.
 const face = readFace(read('./face.bin'));
 const n = face.place.length / 4;
 
-test.each<Shape>(['face', 'road', 'radar', 'voice', 'board', 'week', 'cutout', 'code', 'elephant', 'race', 'month', 'signs', 'weights', 'radio', 'away'])('%s uses every character and stays in view', (name) => {
+test.each<Shape>(['face', 'road', 'radar', 'voice', 'board', 'week', 'cutout', 'code', 'elephant', 'race', 'month', 'signs', 'weights', 'radio', 'wing', 'away'])('%s uses every character and stays in view', (name) => {
     const { place, normal, step } = name === 'elephant' ? readElephant(read('./elephant.bin'), n) : makeShape(name, face);
     expect(place.length).toBe(n * 4);
     expect(normal.length).toBe(n * 4);

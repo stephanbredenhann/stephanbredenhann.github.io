@@ -28,7 +28,7 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
     public async Task Every_public_page_answers()
     {
         foreach (var path in (string[])["/", "/blog", "/privacy", "/timetable/", "/radar/", "/radar/some/plane", "/bg-remover/", "/qr-maker/", "/benchmark/", "/dns/", "/heli-sim/", "/google42817b8db08f3587.html",
-            "/Stephan-Bredenhann-CV.pdf", "/og/home.png", "/og/radar.png", "/robots.txt", "/sitemap.xml", "/blog/feed.xml", "/admin", "/healthz"])
+            "/Stephan-Bredenhann-CV.pdf", "/og/home.png", "/og/radar.png", "/robots.txt", "/sitemap.xml", "/blog/feed.xml", "/admin", "/healthz", "/wing-profiler/", "/wing-profiler/first-wing/"])
             Assert.True((await app.Ask(path)).Status == 200, path);
     }
 
@@ -66,11 +66,34 @@ public class SiteTests(SiteApp app) : IClassFixture<SiteApp>
         Assert.Contains("/heli-sim/</loc>", await app.Text("/sitemap.xml"));
     }
 
+    [Fact]
+    public async Task Wing_Profiler_and_its_guide_have_pages_with_files_that_exist()
+    {
+        var home = await app.Text("/wing-profiler/"); var guide = await app.Text("/wing-profiler/first-wing/");
+        foreach (var html in (string[])[home, guide])
+        {
+            foreach (var part in (string[])["<title>", "rel=\"canonical\"", "name=\"description\"", "name=\"viewport\""])
+                Assert.True(html.Split(part).Length == 2, $"{part} appears {html.Split(part).Length - 1} times");
+            var files = Regex.Matches(html, "[\" ](/(?:assets|wing-profiler)/[^\"\\s#]+)").Select(m => m.Groups[1].Value).Append("/wing-profiler/tunnel.bin").Append("/wing-profiler/cut.bin").Append("/wing-profiler/share.png").Distinct().ToList();
+            Assert.True(files.Count > 10);
+            foreach (var file in files) Assert.True((await app.Ask(file)).Status == 200, file);
+        }
+        Assert.Contains("\"SoftwareApplication\"", home);
+        Assert.Equal(4, Regex.Count(home, "href=\"https://github.com/stephanbredenhann/wing-profiler/releases/download/v[\\d.]+/[^\"]+\" download"));
+        // Every numbered mark on a picture has its note, and the project is offered under the ending the app opens.
+        Assert.Contains("\"HowTo\"", guide);
+        Assert.Equal(Regex.Count(guide, "data-note="), Regex.Count(guide, "data-mark="));
+        Assert.Contains("download=\"my-first-wing.wing\"", guide);
+        Assert.Contains("\"Sections\"", await app.Text("/wing-profiler/my-first-wing.json"));
+        Assert.Contains("href=\"/wing-profiler/\"", await app.Text("/"));
+        var map = await app.Text("/sitemap.xml"); Assert.Contains("/wing-profiler/</loc>", map); Assert.Contains("/wing-profiler/first-wing/</loc>", map);
+    }
+
     /// <summary>A standing wish: the town is not named anywhere a visitor can read it. Addresses of the projects still have it.</summary>
     [Fact]
     public async Task The_town_is_never_named()
     {
-        foreach (var path in (string[])["/", "/privacy", "/dns/", "/heli-sim/", "/sitemap.xml", "/blog"])
+        foreach (var path in (string[])["/", "/privacy", "/dns/", "/heli-sim/", "/wing-profiler/", "/wing-profiler/first-wing/", "/sitemap.xml", "/blog"])
         {
             var text = Regex.Replace(await app.Text(path), "https?://[^\"'<\\s]+", "");
             Assert.False(text.Contains("orania", StringComparison.OrdinalIgnoreCase), path);

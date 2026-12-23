@@ -19,7 +19,7 @@ export interface Cloud {
     /** Movement of its own: the radar's sweep, a voice, runners on a ridge, or loose parts that swing this far. */
     sweep?: number; wave?: number; run?: number; sway?: V;
 }
-export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'weights' | 'radio' | 'away';
+export type Shape = 'face' | 'road' | 'radar' | 'voice' | 'board' | 'week' | 'cutout' | 'code' | 'elephant' | 'race' | 'month' | 'signs' | 'weights' | 'radio' | 'wing' | 'away';
 /** The elephant is read from a file, the others are worked out. */
 export type Drawn = Exclude<Shape, 'elephant'>;
 
@@ -447,12 +447,69 @@ const radio = (n: number) => shape(n, { pitch: .34, yaw: -.42, sway: [.04, .022,
     rod([.05, top + .1, -.045], [.11, top + .27, -.06], .013, 1);
 });
 
+/** A model wing on the building board: ribs and spars at one end, covered at the other, with an aileron that moves. */
+const wing = (n: number) => shape(n, { pitch: .62, yaw: .52, sway: [0, .022, 0] }, (pen) => {
+    const s = pen.step, L = .52, thick = .21, across = s * NARROW;
+    const chord = (x: number) => .44 - .14 * Math.max(0, (Math.abs(x) - .1) / (L - .1)), front = (x: number) => .2 - .05 * Math.max(0, (Math.abs(x) - .1) / (L - .1));
+    /** Height of the skin above and below, at a part of the chord. */
+    const skin = (t: number, c: number): [number, number] => {
+        const half = 5 * thick * c * (.2969 * Math.sqrt(t) - .126 * t - .3516 * t * t + .2843 * t ** 3 - .1036 * t ** 4), mid = .035 * c * 4 * t * (1 - t);
+        return [mid + half, mid - half * .75];
+    };
+    const at = (x: number, t: number): V => [x, 0, front(x) - t * chord(x)];
+    const covered = -.03, hinge = .74;
+    // The covering, up to where the builder stopped.
+    for (let x = -L; x < covered; x += across) {
+        const c = chord(x), aileron = x > -L + .05 && x < covered - .07;
+        for (let run = 0, t = .002, last = skin(0, c)[0]; t < 1; t += .004) {
+            const y = skin(t, c)[0];
+            run += Math.hypot(.004 * c, y - last);
+            const slope = (y - last) / (.004 * c);
+            last = y;
+            if (run < s) continue;
+            run = 0;
+            const l = Math.hypot(1, slope), moves = aileron && t > hinge, gap = aileron && Math.abs(t - hinge) < .02;
+            if (gap) continue;
+            pen.loose = () => moves ? (t - hinge) / (1 - hinge) : 0;
+            const [px, , pz] = at(x, t);
+            pen.dot([px, y, pz], moves ? 1 : .62, [0, 1 / l, slope / l]);
+        }
+        pen.loose = () => 0;
+        for (let y = skin(.03, c)[1]; y < skin(.03, c)[0]; y += s) pen.dot([x, y, front(x) + .002], .7, [0, .2, .98]);
+    }
+    // Ribs with holes and a notch for the spar.
+    for (let i = 0; i <= 11; i++) {
+        const x = -L + i / 11 * 2 * L, c = chord(x), open = x > covered;
+        if (!open && i) continue;
+        for (const side of [0, .009]) for (let t = .01; t < .99; t += across / c) {
+            const [hi, lo] = skin(t, c);
+            for (let y = lo + s * .3; y < hi; y += s * .8) {
+                const hole = [[.17, .085], [.45, .1], [.64, .065]].some(([a, r]) => ((t - a) / r) ** 2 + ((y - (hi + lo) / 2) / ((hi - lo) * .3)) ** 2 < 1);
+                const [px, , pz] = at(x, t);
+                if (!hole) pen.dot([px + side, y, pz], side ? .8 : 1, [side ? 1 : -1, 0, 0]);
+            }
+        }
+    }
+    // Sticks from the covering to the tip: nose, two spars, tail.
+    for (let x = covered; x < L; x += across) {
+        const c = chord(x), bar = (t: number, y: number, deep: number) => {
+            const [px, , pz] = at(x, t);
+            for (let z = 0; z < deep; z += s * .8) pen.dot([px, y, pz - z], 1, [0, 1, 0]);
+            pen.dot([px, y - s * .6, pz], .75, [0, 0, 1]);
+        };
+        bar(0, .004, .016);
+        bar(.29, skin(.3, c)[0] + .003, .02);
+        bar(.29, skin(.3, c)[1], .02);
+        bar(.93, .008, .03);
+    }
+});
+
 export function makeShape(name: Drawn, face: Cloud): Cloud {
     const n = face.place.length / 4;
     switch (name) {
         case 'face': return face;
         case 'cutout': return cutout(face);
         case 'away': return away(face);
-        default: return { road, radar, voice, board, week, code, race, month, signs, weights, radio }[name](n);
+        default: return { road, radar, voice, board, week, code, race, month, signs, weights, radio, wing }[name](n);
     }
 }

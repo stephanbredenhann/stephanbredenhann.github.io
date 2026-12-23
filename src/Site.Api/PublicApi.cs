@@ -74,6 +74,8 @@ public static class PublicApi
         }).RequireRateLimiting("access");
 
         Get("/heli-sim/", () => Page<HeliPage>());
+        Get("/wing-profiler/", () => Page<WingPage>());
+        Get("/wing-profiler/first-wing/", () => Page<FirstWingPage>());
 
         foreach (var tool in Content.Apps.Where(t => !t.Rendered))
         {

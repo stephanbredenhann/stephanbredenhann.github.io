@@ -16,6 +16,7 @@ admin.
   on, the page works just the same.
 - **The portrait is in the share image of every post**, next to its title.
 - **The site of [Heli Sim](https://github.com/stephanbredenhann/heli-sim)** at `/heli-sim/`, with its own look. For a new release, change the version and files at the bottom of `HeliPage.razor`.
+- **The site of [Wing Profiler](https://github.com/stephanbredenhann/wing-profiler)** at `/wing-profiler/`, in the look of the app, with its wind tunnel running in the page. A new release goes in `WingPage.razor`.
 - **A DNS lookup** at `/dns/`: every record of a domain, and its subdomains from public certificate logs.
 - **Access requests** for the private projects, stored and then mailed through Resend.
 - **Character art in posts.** The admin turns a photo into a figure like the portrait, in the browser. How that works:
@@ -46,6 +47,7 @@ src/Site.Api/       the server
   RoadFund.cs         reads how much the paving project has raised
   Analytics.cs        stores visits; Reports.cs turns them into the dashboard
 src/Site.Web/       everything that runs in the browser, built by Vite into Site.Api/wwwroot
+  src/wing/           the Wing Profiler page: wind tunnel, airfoil library, cutting replay
   src/heli/           the Heli Sim page: its style, the helicopter you can fly
   src/figure/         the figure; shapes.ts has the shapes, face.bin the portrait (shared with the server),
                       elephant.bin the elephant
