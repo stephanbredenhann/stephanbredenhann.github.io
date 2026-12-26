@@ -148,15 +148,15 @@
 </html>
 @code {
     // For a new release: change these, and the files below.
-    const string Version = "0.1", Source = "https://github.com/stephanbredenhann/wing-profiler", Release = $"{Source}/releases/download/v0.1";
+    const string Version = "0.3", Source = "https://github.com/stephanbredenhann/wing-profiler", Release = $"{Source}/releases/download/v0.3";
 
     sealed record Download(string Os, string For, string File, int Mb, string? Command = null);
     static readonly Download[] Files =
     [
-        new("windows", "Windows 10 and 11", "wing-profiler-0.1.0-windows-x64.exe", 53),
-        new("linux", "Debian 12 or newer", "wing-profiler_0.1.0_amd64.deb", 43, "sudo apt install ./wing-profiler_0.1.0_amd64.deb"),
-        new("linux", "Arch", "wing-profiler-0.1.0-1-x86_64.pkg.tar.zst", 43, "sudo pacman -U wing-profiler-0.1.0-1-x86_64.pkg.tar.zst"),
-        new("linux", "Other Linux", "wing-profiler-0.1.0-linux-x64.tar.gz", 44, "./install.sh"),
+        new("windows", "Windows 10 and 11", "wing-profiler-0.3.0-windows-x64.exe", 53),
+        new("linux", "Debian 12 or newer", "wing-profiler_0.3.0_amd64.deb", 43, "sudo apt install ./wing-profiler_0.3.0_amd64.deb"),
+        new("linux", "Arch", "wing-profiler-0.3.0-1-x86_64.pkg.tar.zst", 43, "sudo pacman -U wing-profiler-0.3.0-1-x86_64.pkg.tar.zst"),
+        new("linux", "Other Linux", "wing-profiler-0.3.0-linux-x64.tar.gz", 44, "./install.sh"),
     ];
 
     // Well-known ones to begin with. The names are those in tunnel.bin.
